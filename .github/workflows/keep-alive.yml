@@ -1,0 +1,34 @@
+# Render Free tắt server sau 15 phút không có truy cập; ping /api/v1/health mỗi 10 phút để giữ server chạy.
+# GitHub có thể chạy lịch trễ vài phút khi tải cao, nên chọn 10 phút để vẫn còn khoảng đệm trước mốc 15 phút.
+name: Keep Render awake
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  # Cho phép bấm chạy tay trong tab Actions để thử ngay.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-24.04
+    # Server đang ngủ cần khoảng 3-4 phút để khởi động lại, nên cho đủ thời gian cho 3 lần thử.
+    timeout-minutes: 8
+    env:
+      HEALTH_URL: https://stockflow-tbsw.onrender.com/api/v1/health
+    steps:
+      - name: Ping health endpoint
+        run: |
+          for attempt in 1 2 3; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 120 "$HEALTH_URL" || true)
+            if [ "$code" = "200" ]; then
+              echo "Server đang chạy (HTTP 200, lần thử $attempt)."
+              exit 0
+            fi
+            echo "Lần thử $attempt: HTTP $code, thử lại sau 20 giây."
+            sleep 20
+          done
+          # Chỉ cảnh báo, không đánh dấu thất bại: tránh GitHub gửi email mỗi 10 phút khi Render đang bảo trì.
+          echo "::warning::Server không trả HTTP 200 sau 3 lần thử."
