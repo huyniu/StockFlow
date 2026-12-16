@@ -13,6 +13,10 @@ Customers browse phones, laptops and accessories, choose a serving branch, pay b
 
 The focus is **transactional correctness**: concurrent buyers cannot oversell stock, a retried checkout never creates a second order, and every stock change leaves an audit record that cannot be edited.
 
+![Storefront home with category menu, product showcase and bestsellers](docs/images/storefront-home.png)
+
+![Product page with gallery, live price and per-branch availability](docs/images/product-detail.png)
+
 ## Engineering highlights
 
 ### No overselling under concurrency
