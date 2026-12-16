@@ -33,7 +33,7 @@ export function initializeAiChat() {
                 <button class="ai-chip" type="button" data-q="Thời gian giao hàng qua GHN mất bao lâu?">Thời gian giao hàng</button>
             </div>
             <div class="ai-input-box">
-                <input id="ai-input" class="ai-input" type="text" aria-label="Câu hỏi cho trợ lý AI" placeholder="Nhập câu hỏi của bạn..." />
+                <input id="ai-input" class="ai-input" type="text" maxlength="1000" aria-label="Câu hỏi cho trợ lý AI" placeholder="Nhập câu hỏi của bạn..." />
                 <button id="ai-send-btn" class="ai-send-btn" type="button" aria-label="Gửi câu hỏi">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" />
@@ -97,6 +97,10 @@ export function initializeAiChat() {
             if (res.ok) {
                 const data = await res.json();
                 appendMessage(data.reply || 'Mình chưa hiểu rõ yêu cầu. Bạn có thể hỏi lại nhé.', 'bot');
+            } else if (res.status === 429 || res.status === 400) {
+                // Server trả lời bằng tiếng Việt cho trường hợp hỏi quá nhanh hoặc câu hỏi quá dài.
+                const data = await res.json().catch(() => null);
+                appendMessage(data?.reply || 'Trợ lý AI đang bận. Bạn thử lại sau giây lát nhé!', 'bot');
             } else {
                 appendMessage('Trợ lý AI đang bận. Bạn thử lại sau giây lát nhé!', 'bot');
             }

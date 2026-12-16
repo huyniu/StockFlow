@@ -11,7 +11,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.stockflow.ai.api.AiChatController;
 import com.stockflow.ai.config.GeminiProperties;
+import com.stockflow.ai.service.AiChatRateLimiter;
 import com.stockflow.ai.service.GeminiChatService;
+import com.stockflow.auth.security.ClientIpResolver;
 import com.stockflow.catalog.service.ProductService;
 import com.stockflow.ai.service.ChatCatalogService;
 import java.nio.charset.StandardCharsets;
@@ -36,7 +38,8 @@ class AiChatEncodingTest {
         // No API key: exercise the real fallback without Gemini or a database.
         var service = new GeminiChatService(new GeminiProperties(), products, mock(ChatCatalogService.class),
                 mapper, new RestTemplate());
-        mvc = MockMvcBuilders.standaloneSetup(new AiChatController(service)).build();
+        mvc = MockMvcBuilders.standaloneSetup(new AiChatController(service, new AiChatRateLimiter(),
+                new ClientIpResolver("", "none"))).build();
     }
 
     @ParameterizedTest
@@ -73,5 +76,31 @@ class AiChatEncodingTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.reply").value("Vui lòng nhập câu hỏi để được trợ lý AI tư vấn."));
         verifyNoInteractions(products);
+    }
+
+    @Test
+    void tooLongQuestionIsRejectedBeforeCallingAi() throws Exception {
+        mvc.perform(post("/api/v1/ai/chat")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .characterEncoding(StandardCharsets.UTF_8)
+                        .content(mapper.writeValueAsBytes(Map.of("message", "a".repeat(1001)))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.reply", containsString("Câu hỏi quá dài")));
+        verifyNoInteractions(products);
+    }
+
+    @Test
+    void eleventhQuestionInOneMinuteFromSameClientIsThrottled() throws Exception {
+        for (int request = 0; request < 10; request++) {
+            mvc.perform(post("/api/v1/ai/chat")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"message\":\"hello\"}"))
+                    .andExpect(status().isOk());
+        }
+        mvc.perform(post("/api/v1/ai/chat")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"message\":\"hello\"}"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.reply", containsString("chờ khoảng một phút")));
     }
 }
