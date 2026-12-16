@@ -34,7 +34,7 @@ function renderDiscoveryCategories() {
         };
         const used = new Set();
         // Ưu tiên nhóm cấp đầu (ví dụ Âm thanh, Mic thu âm) trước danh mục con Tai nghe.
-        const categories = [...__stockflowApp.state.categories].sort(
+        const categories = __stockflowApp.state.categories.filter(shopHasProducts).sort(
             (left, right) => Boolean(left.parent_id) - Boolean(right.parent_id),
         );
         __stockflowApp.$('#discovery-categories').innerHTML = groups
@@ -201,7 +201,7 @@ function renderCategoryChips() {
         const selected = __stockflowApp.$('#catalog-category').value;
         const selectedCategory = __stockflowApp.state.categories.find((category) => String(category.id) === selected);
         const activeRoot = selectedCategory ? __stockflowApp.categoryAncestors(selectedCategory).at(-1) : null;
-        __stockflowApp.$('#category-chips').innerHTML = [{ id: '', name: 'Tất cả' }, ...__stockflowApp.rootCategories()]
+        __stockflowApp.$('#category-chips').innerHTML = [{ id: '', name: 'Tất cả' }, ...shopRootCategories()]
             .map(
                 (category) =>
                     '<button type="button" data-category="' +
@@ -234,6 +234,15 @@ function categoryPath(category) {
             .reverse()
             .map((item) => item.name)
             .join(' › ');
+    }
+
+// Storefront chỉ hiện nhánh có sản phẩm đang bán; thiếu cờ (API cũ hoặc tìm kiếm) thì coi như có.
+function shopHasProducts(category) {
+        return category?.has_products !== false;
+    }
+
+function shopRootCategories() {
+        return __stockflowApp.rootCategories().filter(shopHasProducts);
     }
 
 function rootCategories() {
@@ -294,7 +303,7 @@ function shopCategoryIcon(category) {
 
 function renderShopCategoryMenu() {
         // Cột trái chỉ chứa nhóm gốc; các cấp con nằm trong panel nên không dàn hàng chục nút cùng cấp.
-        const groups = __stockflowApp.rootCategories();
+        const groups = shopRootCategories();
         const categories = [{ id: '', name: 'Tất cả sản phẩm' }, ...groups];
         if (!categories.some((category) => String(category.id) === __stockflowApp.state.menuCategoryId)) __stockflowApp.state.menuCategoryId = '';
         __stockflowApp.$('#category-menu-list').innerHTML = categories
@@ -357,7 +366,7 @@ function renderShopCategoryMenuDetail() {
 
 function categoryMenuContent(categoryId) {
         const category = __stockflowApp.state.categories.find((item) => String(item.id) === categoryId);
-        const childGroups = __stockflowApp.state.categories.filter((item) => item.parent_id === category?.id);
+        const childGroups = __stockflowApp.state.categories.filter((item) => item.parent_id === category?.id && shopHasProducts(item));
         return `
             <div class="menu-category-feature">
                 <span class="menu-category-symbol" aria-hidden="true">${__stockflowApp.icon(__stockflowApp.shopCategoryIcon(category))}</span>
@@ -421,7 +430,7 @@ function closeHomeCategoryMenu({ restoreFocus = false } = {}) {
 function renderMenuChildGroups(groups) {
         return `<div class="menu-catalog-columns">${groups
             .map((group) => {
-                const children = __stockflowApp.state.categories.filter((item) => item.parent_id === group.id);
+                const children = __stockflowApp.state.categories.filter((item) => item.parent_id === group.id && shopHasProducts(item));
                 return `<section class="menu-catalog-column" data-menu-group="${__stockflowApp.escapeHtml(group.slug)}">
                 <button type="button" class="menu-column-title" data-action="browse-category" data-menu-category="${group.id}">
                     ${__stockflowApp.escapeHtml(group.name)}${__stockflowApp.icon('arrow')}

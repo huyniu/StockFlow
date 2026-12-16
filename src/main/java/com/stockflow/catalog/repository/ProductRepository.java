@@ -2,6 +2,7 @@ package com.stockflow.catalog.repository;
 
 import com.stockflow.catalog.domain.Product;
 import jakarta.persistence.LockModeType;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -38,4 +39,12 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
             WHERE product.id = :id
             """)
     Optional<Product> findByIdForUpdate(@Param("id") Long id);
+
+    /** Danh mục trực tiếp chứa ít nhất một sản phẩm đang bán; service tự lan lên danh mục cha. */
+    @Query("""
+            SELECT DISTINCT product.category.id
+            FROM Product product
+            WHERE product.status = com.stockflow.catalog.domain.ProductStatus.ACTIVE
+            """)
+    List<Long> findCategoryIdsWithActiveProducts();
 }

@@ -5,12 +5,15 @@ import com.stockflow.catalog.dto.CategoryResponse;
 import com.stockflow.catalog.dto.CreateCategoryRequest;
 import com.stockflow.catalog.dto.UpdateCategoryRequest;
 import com.stockflow.catalog.repository.CategoryRepository;
+import com.stockflow.catalog.repository.ProductRepository;
 import com.stockflow.common.exception.ConflictException;
 import com.stockflow.common.exception.BadRequestException;
 import com.stockflow.common.exception.ResourceNotFoundException;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.text.Normalizer;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -24,21 +27,35 @@ import org.springframework.transaction.annotation.Transactional;
 public class CategoryService {
 
     private final CategoryRepository categoryRepository;
+    private final ProductRepository productRepository;
 
     /**
      * Inject repository để service làm trung tâm xử lý nghiệp vụ catalog.
      */
-    public CategoryService(CategoryRepository categoryRepository) {
+    public CategoryService(CategoryRepository categoryRepository, ProductRepository productRepository) {
         this.categoryRepository = categoryRepository;
+        this.productRepository = productRepository;
     }
 
     /**
      * Lấy toàn bộ danh mục để client có thể hiển thị bộ lọc sản phẩm.
+     * has_products đánh dấu danh mục (kể cả danh mục cha) có sản phẩm đang bán để storefront ẩn nhánh trống.
      */
     @Transactional(readOnly = true)
     public List<CategoryResponse> listCategories() {
-        return categoryRepository.findAll().stream()
-                .map(CategoryResponse::from)
+        List<Category> categories = categoryRepository.findAll();
+        Map<Long, Long> parents = new HashMap<>();
+        for (Category category : categories) {
+            parents.put(category.getId(), category.getParent() == null ? null : category.getParent().getId());
+        }
+        Set<Long> withProducts = new HashSet<>();
+        for (Long categoryId : productRepository.findCategoryIdsWithActiveProducts()) {
+            // Lan lên tổ tiên; dừng khi gặp danh mục đã đánh dấu (nhánh đó đã được lan trước).
+            for (Long current = categoryId; current != null && withProducts.add(current); current = parents.get(current)) {
+            }
+        }
+        return categories.stream()
+                .map(category -> CategoryResponse.from(category, withProducts.contains(category.getId())))
                 .toList();
     }
 

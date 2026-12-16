@@ -93,6 +93,31 @@ class CategoryHierarchyIntegrationTest {
         assertThat(matching.path("parent_id").asLong()).isEqualTo(group.getId());
     }
 
+    /** has_products lan từ danh mục có hàng lên mọi cấp cha; nhánh trống hoặc chỉ có hàng ngừng bán thì false. */
+    @Test
+    void publicCategoriesMarkBranchesWithActiveProducts() throws Exception {
+        Category emptyRoot = categories.save(new Category("Nhóm trống " + suffix, "empty-" + suffix));
+        Category pausedChild = categories.save(new Category("Chỉ hàng ngừng bán " + suffix, "paused-" + suffix, emptyRoot));
+        products.save(new Product(pausedChild, "PAUSED-" + suffix, "Ngừng bán " + suffix,
+                new BigDecimal("1000000"), ProductStatus.INACTIVE));
+        Category onlyChildHasStock = categories.save(new Category("Cha của lá có hàng " + suffix, "parent-" + suffix));
+        Category stockedLeaf = categories.save(new Category("Lá có hàng " + suffix, "stocked-" + suffix, onlyChildHasStock));
+        product(stockedLeaf, "STOCKED", "5000000", brand);
+
+        JsonNode response = json.readTree(mvc.perform(get("/api/v1/categories"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        Map<Long, Boolean> flags = new java.util.HashMap<>();
+        for (JsonNode item : response) flags.put(item.path("id").asLong(), item.path("has_products").asBoolean());
+
+        assertThat(flags.get(root.getId())).isTrue();
+        assertThat(flags.get(leaf.getId())).isTrue();
+        assertThat(flags.get(emptyRoot.getId())).isFalse();
+        assertThat(flags.get(pausedChild.getId())).isFalse();
+        assertThat(flags.get(stockedLeaf.getId())).isTrue();
+        // Cha không có hàng trực tiếp vẫn hiện vì danh mục con có hàng.
+        assertThat(flags.get(onlyChildHasStock.getId())).isTrue();
+    }
+
     /** ADMIN tạo nhóm con và lưu cha thật; API cũ không truyền cha vẫn tạo nhóm gốc. */
     @Test
     void adminCanCreateChildAndLegacyRoot() throws Exception {
