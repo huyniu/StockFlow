@@ -70,7 +70,8 @@ class WebDemoIntegrationTest {
 
     /** CSS/JS/icon và bảng màu sáng/tối phải public để người chưa đăng nhập tải được giao diện đầy đủ. */
     @ParameterizedTest
-    @ValueSource(strings = {"/styles.css", "/app.js", "/assets/stockflow.svg", "/assets/theme.js", "/assets/theme.css"})
+    @ValueSource(strings = {"/styles.css", "/app.js", "/assets/stockflow.svg", "/assets/theme.js", "/assets/theme.css",
+            "/assets/manifest.json", "/assets/app-icons/apple-touch-icon.png", "/assets/app-icons/icon-512.png"})
     void webAssetsArePublic(String path) {
         ResponseEntity<String> response = http.getForEntity(path, String.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);

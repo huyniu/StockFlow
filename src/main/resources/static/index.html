@@ -18,6 +18,14 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet" />
         <link rel="icon" href="/assets/stockflow-icon.svg?v=2" type="image/svg+xml" />
+        <!-- Thêm vào Màn hình chính: iPhone cần icon PNG và tên ngắn riêng; Android đọc manifest. -->
+        <link rel="apple-touch-icon" href="/assets/app-icons/apple-touch-icon.png" />
+        <link rel="manifest" href="/assets/manifest.json" />
+        <meta name="apple-mobile-web-app-title" content="StockFlow" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <!-- Thanh trạng thái đen khớp nền tối; không dùng black-translucent để header không chui dưới tai thỏ. -->
+        <meta name="apple-mobile-web-app-status-bar-style" content="black" />
         <link rel="stylesheet" href="/styles.css" />
         <link rel="stylesheet" href="/assets/theme.css" />
         <link rel="stylesheet" href="/assets/ui-polish.css" />
