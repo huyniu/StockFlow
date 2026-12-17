@@ -15,7 +15,17 @@ The focus is **transactional correctness**: concurrent buyers cannot oversell st
 
 ![Storefront home with category menu, product showcase and bestsellers](docs/images/storefront-home.png)
 
-![Product page with gallery, live price and per-branch availability](docs/images/product-detail.png)
+| Product page | Mobile |
+| --- | --- |
+| ![Product page with gallery, live price and per-branch availability](docs/images/product-detail.png) | <img src="docs/images/storefront-mobile.png" alt="Storefront on a phone" width="260"> |
+
+**Operations portal** (screenshots from the [local demo](#run-locally-in-one-command-no-docker) with sample data):
+
+![Order queue with status tabs, order detail, progress bar and delivery details](docs/images/portal-orders.png)
+
+| Warehouses & store addresses | Reports |
+| --- | --- |
+| ![Warehouse directory: internal warehouse address next to the customer-facing store](docs/images/portal-branches.png) | ![Business reports: order status totals and revenue](docs/images/portal-reports.png) |
 
 ## Engineering highlights
 
@@ -98,7 +108,28 @@ flowchart LR
 
 Packages under `src/main/java/com/stockflow/` follow the business modules: `auth`, `catalog`, `inventory`, `order`, `payment`, `shipping`, `report`, `warehouse`, `user`, `ai`.
 
-## Run locally
+## Run locally in one command (no Docker)
+
+Only Java 17 is needed. The app starts with an in-memory H2 database, the demo catalog and stock, and local-only operator accounts. Data resets on every restart.
+
+```bash
+./mvnw spring-boot:test-run -Dspring-boot.run.main-class=com.stockflow.LocalDemoApplication
+```
+
+Windows PowerShell: `.\mvnw.cmd spring-boot:test-run "-Dspring-boot.run.main-class=com.stockflow.LocalDemoApplication"`
+
+Open http://localhost:8090/ and sign in with:
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@demo.local` | `Demo@12345` |
+| Manager | `manager@demo.local` | `Demo@12345` |
+| Warehouse staff (Hanoi) | `staff@demo.local` | `Demo@12345` |
+| Customer | `customer@stockflow.com` | `Customer@123` |
+
+The operator accounts exist only in this local mode (defined in `src/test`, never packaged into the deployed JAR).
+
+## Run with PostgreSQL (Docker Compose)
 
 Requires Docker with Compose.
 
