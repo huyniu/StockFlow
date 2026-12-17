@@ -1,0 +1,12 @@
+# Bản chạy local với H2 (LocalDemoApplication); đè lên profile test để giống trải nghiệm demo thật hơn.
+server:
+  # Tránh trùng cổng 8080 nếu đang chạy bản PostgreSQL từ IDE.
+  port: ${PORT:8090}
+
+app:
+  demo:
+    seed-catalog: true
+  orders:
+    expiry:
+      # Test tắt để tự điều khiển thời gian; bản demo cần tự nhả hàng khi đơn quá 15 phút chưa thanh toán.
+      enabled: true
