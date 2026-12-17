@@ -124,6 +124,7 @@ CI runs both suites on every push, then packages the JAR.
 
 ## Documentation
 
+- [Documentation index](docs/README.md): every design and verification note, grouped by topic
 - [Project details](docs/project-details.md): full feature notes, data model, API walkthrough, endpoint permissions and verification history
 - [SQL optimization report](docs/sql-optimization-report.md)
 - [Roadmap and product audit](docs/storefront-roadmap.md) · [Development plan (Vietnamese)](HUONG_PHAT_TRIEN.md)
