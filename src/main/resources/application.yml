@@ -43,6 +43,11 @@ spring:
 app:
   operator-recovery:
     enabled: ${OPERATOR_RECOVERY_ENABLED:false}
+  # Render Free tắt server sau 15 phút không có request; tự gọi URL công khai của chính mình để giữ server chạy.
+  # Render tự đặt RENDER_EXTERNAL_URL; chạy local hoặc test không có biến này nên tác vụ tự tắt.
+  keep-alive:
+    base-url: ${KEEP_ALIVE_URL:${RENDER_EXTERNAL_URL:}}
+    interval-ms: ${KEEP_ALIVE_INTERVAL_MS:600000}
   mail:
     provider: ${MAIL_PROVIDER:smtp}
     from: ${APP_MAIL_FROM:${MAIL_USERNAME:}}
