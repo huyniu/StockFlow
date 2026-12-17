@@ -555,11 +555,14 @@ async function loadReferences() {
 
 async function loadCategories() {
         __stockflowApp.state.categories = await __stockflowApp.api('/categories', { anonymous: true, channel: 'categories' });
-        const options = __stockflowApp.orderedCategories()
+        const optionMarkup = (categories) => categories
             .map(
                 (category) => '<option value="' + category.id + '">' + __stockflowApp.escapeHtml(__stockflowApp.categoryPath(category)) + '</option>',
             )
             .join('');
+        const options = optionMarkup(__stockflowApp.orderedCategories());
+        // Ô lọc của khách bỏ nhánh chưa có hàng (has_products=false); các ô của admin giữ đủ để thêm sản phẩm mới.
+        const shopOptions = optionMarkup(__stockflowApp.orderedCategories().filter((category) => category.has_products !== false));
         ['catalog-category', 'manage-category', 'product-category'].forEach((id) => {
             const select = __stockflowApp.$('#' + id);
             const previous = select.value;
@@ -567,7 +570,7 @@ async function loadCategories() {
                 '<option value="">' +
                 (id === 'product-category' ? 'Chọn danh mục' : 'Tất cả danh mục') +
                 '</option>' +
-                options;
+                (id === 'catalog-category' ? shopOptions : options);
             select.value = previous;
         });
         __stockflowApp.renderCategoryChips();
