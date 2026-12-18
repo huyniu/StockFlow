@@ -276,7 +276,7 @@ async function verifyStorefrontHeader(base){
   await viewport(width,950);
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:reduced?'reduce':'no-preference'}]});
   await send('Page.navigate',{url:base+'/'});await until(`document.querySelector('#catalog-grid')?.dataset.catalogStatus==='ready'`);
-  await evaluate(`sessionStorage.clear();localStorage.setItem('stockflow.web.theme',${JSON.stringify(theme)})`);
+  await evaluate(`sessionStorage.clear();localStorage.removeItem('stockflow.web.session');localStorage.setItem('stockflow.web.theme',${JSON.stringify(theme)})`);
   const stamp=await evaluate('performance.timeOrigin');await send('Page.reload',{ignoreCache:true});
   await until(`performance.timeOrigin!==${stamp} && document.querySelector('#catalog-grid')?.dataset.catalogStatus==='ready' && document.documentElement.dataset.theme===${JSON.stringify(theme)}`);
   await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:width-5,y:900});
@@ -341,7 +341,7 @@ async function verifyStorefrontHeader(base){
    assert.equal(await evaluate(`localStorage.getItem('stockflow.web.session')||sessionStorage.getItem('stockflow.web.session')`),null,'Logout clears session');
    user.role='CUSTOMER';
   }
-  results.push({width,theme,reduced,...metrics});console.log('PASS: header '+width+' '+theme+' reduced='+reduced+'; loop/hover/keyboard, sticky, menu/search/theme'+([375,1366].includes(width)?', login/logout/admin':''));
+  results.push({width,theme,reduced});console.log('PASS: header '+width+' '+theme+' reduced='+reduced+'; announcement, sticky, menu/search/theme'+([375,1366].includes(width)?', login/logout/admin':''));
  }
  fs.writeFileSync(path.join(evidence,'header-metrics.json'),JSON.stringify(results,null,2));
  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
@@ -374,7 +374,7 @@ async function verifyGuestCheckoutLogin(base){
   await until(`location.pathname==='/login'`);await noOverflow('Checkout login '+width);
   console.log('PASS: guest checkout login, native/listener validation, cart quantities/selections preserved '+width);
  }
- await evaluate('sessionStorage.clear()');await send('Page.navigate',{url:base+'/'});
+ await evaluate('sessionStorage.clear();localStorage.removeItem("stockflow.web.session")');await send('Page.navigate',{url:base+'/'});
  await until(`document.querySelector('#catalog-grid')?.dataset.catalogStatus==='ready'`);
 }
 async function verifyShelfRoutes(base){
@@ -593,7 +593,9 @@ async function verifyScrolledCategoryMenu(base){
  if(process.argv.includes('--category-menu-only')){await verifyScrolledCategoryMenu(base);return;}
  await verifyShelfRoutes(base);if(process.argv.includes('--shelf-only'))return;
  await verifyScrolledCategoryMenu(base);
- for(const width of [320,375,414,768,1366]) {
+ // Phiên đăng nhập được giữ trong localStorage: xóa phiên do các bước trước để lại thì /login mới mở hộp đăng nhập.
+ await evaluate('sessionStorage.clear();localStorage.removeItem("stockflow.web.session")');
+for(const width of [320,375,414,768,1366]) {
   await viewport(width);await send('Page.navigate',{url:base+'/login'});await until(`document.body.classList.contains('auth-page-open') && document.querySelector('#auth-dialog').open`);console.log('Login viewport '+width);
   for(const theme of ['light','dark']) {
    await evaluate(`if(document.documentElement.dataset.theme!=='${theme}')document.querySelector('#auth-theme-toggle').click()`);await noOverflow('Login '+width+' '+theme);
