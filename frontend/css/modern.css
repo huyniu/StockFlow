@@ -204,3 +204,63 @@ body #storefront-view .product-card .product-price {
     height: 3px;
     background: linear-gradient(90deg, #2563eb, #7c3aed 55%, #06b6d4);
 }
+
+/* ---------- Cổng quản trị kiểu dashboard: sidebar gradient, mục đang chọn phát sáng, header kính mờ, thẻ KPI ---------- */
+:root:not(#_) #dashboard-view .sidebar {
+    background:
+        radial-gradient(360px 240px at 0% 0%, rgb(79 70 229 / 35%), transparent 70%),
+        linear-gradient(rgb(255 255 255 / 3.5%) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(90deg, rgb(255 255 255 / 3.5%) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(180deg, #0b1f4d 0%, #0f172a 100%);
+}
+:root:not(#_) #dashboard-view .sidebar .nav-item {
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+:root:not(#_) #dashboard-view .sidebar .nav-item.active {
+    background: var(--sf-grad);
+    box-shadow: 0 6px 18px rgb(79 70 229 / 40%);
+}
+:root:not(#_) #dashboard-view .portal-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--surface, #fff) 82%, transparent);
+    backdrop-filter: saturate(1.4) blur(12px);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+}
+:root:not(#_) #dashboard-view .report-metric {
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+    box-shadow: var(--sf-shadow-sm);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+:root:not(#_) #dashboard-view .report-metric::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: linear-gradient(90deg, #2563eb, #7c3aed 55%, #06b6d4);
+}
+:root:not(#_) #dashboard-view .report-metric strong {
+    letter-spacing: -0.03em;
+}
+:root:not(#_) #dashboard-view .panel {
+    border-radius: 16px;
+}
+:root:not(#_) #dashboard-view .revenue-bar {
+    background: linear-gradient(180deg, #4f46e5, #2563eb);
+    border-radius: 8px 8px 3px 3px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :root:not(#_) #dashboard-view .report-metric:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--sf-shadow-lg);
+    }
+}
+/* Trên điện thoại thanh tab đã dính trên cùng; header không dính để không chiếm hai lớp màn hình. */
+@media (max-width: 760px) {
+    :root:not(#_) #dashboard-view .portal-header {
+        position: static;
+    }
+}
