@@ -1,0 +1,104 @@
+/* Lượt làm mới giao diện: nền sáng mặc định (theme.js), dòng cam kết cố định thay cho chữ chạy,
+   thẻ sản phẩm gọn hơn, thanh điều hướng dưới cùng trên điện thoại và nền phẳng cho cổng quản trị.
+   Nạp cuối bundle; giữ nguyên markup nghiệp vụ và các data-action sẵn có. */
+
+/* Dòng cam kết cố định, căn giữa; không còn hiệu ứng chạy chữ. */
+.announcement-list {
+    display: flex;
+    /* safe: khi chữ dài hơn khung thì canh trái, không cắt mất đầu câu. */
+    justify-content: safe center;
+    margin: 0;
+    padding: 0 12px;
+    list-style: none;
+    overflow: hidden;
+    white-space: nowrap;
+}
+.announcement-list li {
+    flex: none;
+}
+.announcement-list li + li::before {
+    content: '•';
+    margin-inline: 10px;
+    opacity: 0.7;
+}
+
+/* Thẻ sản phẩm: bỏ dòng "Xem tình trạng hàng tại chi nhánh" khi chưa biết tồn kho; trạng thái thật vẫn hiện. */
+.product-card .product-stock.stock-unknown {
+    display: none;
+}
+
+/* Cổng quản trị đọc bảng số liệu trên nền phẳng, không dùng lớp gradient loang màu của cửa hàng. */
+body.portal-open > .aura-bg {
+    display: none;
+}
+
+/* Điện thoại hẹp chỉ đủ chỗ cho một cam kết. */
+@media (max-width: 480px) {
+    .announcement-list li:nth-child(n + 2) {
+        display: none;
+    }
+}
+
+/* Thanh điều hướng dưới cùng chỉ dành cho điện thoại. */
+.bottom-nav {
+    display: none;
+}
+
+@media (max-width: 760px) {
+    .announcement-list {
+        font-size: 12px;
+    }
+    .announcement-list li:nth-child(n + 3) {
+        display: none;
+    }
+
+    /* Ba lợi ích trùng nội dung với dòng cam kết ở đầu trang; bỏ để sản phẩm lên gần hơn. */
+    body #storefront-view .tech-benefits {
+        display: none;
+    }
+
+    .bottom-nav {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 90;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+        background: var(--surface, #fff);
+        border-top: 1px solid var(--line, #e2e8f0);
+        box-shadow: 0 -6px 20px rgb(15 23 42 / 8%);
+    }
+    .bottom-nav button {
+        display: grid;
+        justify-items: center;
+        gap: 3px;
+        min-height: 48px;
+        padding: 4px 2px;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: var(--muted, #475569);
+        font: 600 12px/1.2 inherit;
+    }
+    .bottom-nav button .icon {
+        width: 22px;
+        height: 22px;
+    }
+    .bottom-nav button[aria-current='page'] {
+        color: var(--brand, #2563eb);
+    }
+    .bottom-nav button:focus-visible {
+        outline: 2px solid var(--brand, #2563eb);
+        outline-offset: -2px;
+    }
+    /* Chừa chỗ cho thanh điều hướng để nội dung cuối trang không bị che. */
+    body:not(.portal-open):not(.auth-page-open) {
+        padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    }
+    /* Trang sản phẩm đã có thanh mua hàng cố định dưới đáy; không chồng hai thanh. */
+    body:has(#mobile-purchase-bar:not([hidden])) .bottom-nav,
+    body.portal-open .bottom-nav,
+    body.auth-page-open .bottom-nav {
+        display: none;
+    }
+}

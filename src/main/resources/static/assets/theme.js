@@ -4,8 +4,6 @@
 
     const THEME_KEY = 'stockflow.web.theme';
     const root = document.documentElement;
-    const systemTheme =
-        typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : null;
     let preference = readPreference();
 
     /** Chỉ đọc khóa giao diện; trình duyệt chặn lưu trữ vẫn có thể đổi màu trong phiên hiện tại. */
@@ -18,9 +16,12 @@
         }
     }
 
-    /** Khi chưa có lựa chọn riêng, dùng chế độ của máy; thiếu matchMedia thì dùng giao diện sáng. */
+    /**
+     * Mặc định giao diện sáng: ảnh sản phẩm nền trắng hòa vào thẻ trắng thay vì thành ô sáng giữa nền navy.
+     * Người đã bấm chọn chế độ tối vẫn giữ lựa chọn của họ.
+     */
     function preferredTheme() {
-        return preference ?? (systemTheme?.matches ? 'dark' : 'light');
+        return preference ?? 'light';
     }
 
     /** Đồng bộ màu trang, điều khiển gốc của trình duyệt và trạng thái nút dành cho bàn phím/trình đọc màn hình. */
@@ -68,13 +69,6 @@
         document.addEventListener('DOMContentLoaded', initializeToggle, { once: true });
     } else {
         initializeToggle();
-    }
-
-    /** Chế độ hệ thống chỉ có tác dụng khi người dùng chưa bấm chọn riêng. */
-    if (systemTheme?.addEventListener) {
-        systemTheme.addEventListener('change', () => {
-            if (preference === null) applyTheme(preferredTheme());
-        });
     }
 
     /** Các tab cùng cửa hàng dùng chung sở thích giao diện; không đọc hoặc sửa khóa phiên JWT. */

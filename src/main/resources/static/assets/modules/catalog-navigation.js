@@ -503,6 +503,8 @@ function canUseHomeCategoryMenu() {
 function isShopCategoryTarget(target) {
         return Boolean(
             target?.closest?.('.category-menu-anchor') ||
+            // Nút Danh mục ở thanh dưới tự bật/tắt menu; không coi là bấm ra ngoài rồi mở lại.
+            target?.closest?.('.bottom-nav [data-action="toggle-category-menu"]') ||
             (__stockflowApp.state.categoryMenuInline && target?.closest?.('#home-categories')),
         );
     }

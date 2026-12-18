@@ -271,7 +271,7 @@ async function verifyContactAi(base){
 }
 async function verifyStorefrontHeader(base){
  const results=[];
- const text='Kiểm tra hàng tại Hà Nội · Đà Nẵng · TP.HCM • Thanh toán khi nhận hàng (COD) • Theo dõi đơn hàng và mã vận đơn • Gửi yêu cầu đổi trả ngay trong tài khoản';
+ const items=['Còn hàng tại Hà Nội · Đà Nẵng · TP.HCM','Thanh toán khi nhận hàng','Theo dõi đơn và mã vận đơn','Đổi trả ngay trong tài khoản'];
  for(const width of [320,375,414,768,1366])for(const theme of ['light','dark'])for(const reduced of [false,true]){
   await viewport(width,950);
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:reduced?'reduce':'no-preference'}]});
@@ -282,40 +282,20 @@ async function verifyStorefrontHeader(base){
   await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:width-5,y:900});
   assert.equal(await evaluate(`document.querySelectorAll('.demo-bar,#demo-account-switcher,[data-demo-role]').length`),0,'Demo controls removed');
   assert.equal(await evaluate(`document.querySelector('#announcement-pause')`),null,'Pause button removed');
-  assert.equal(await evaluate(`document.querySelector('.announcement-copy').textContent`),text);
-  assert.equal(await evaluate(`document.querySelectorAll('.announcement-copy[aria-hidden="true"]').length`),1,'Loop copy hidden from screen readers');
+  // Dòng cam kết cố định: đủ 4 mục, không chạy chữ, điện thoại chỉ hiện 2 mục đầu.
+  assert.deepEqual(await evaluate(`[...document.querySelectorAll('.announcement-list li')].map(li=>li.textContent.trim())`),items);
   assert.ok(await evaluate(`(()=>{const strip=getComputedStyle(document.querySelector('.storefront-announcement')).backgroundColor,header=getComputedStyle(document.querySelector('.shop-header')).backgroundColor;return strip==='rgba(0, 0, 0, 0)'||strip===header;})()`),'Announcement shares header background in both themes');
   assert.equal(await evaluate(`getComputedStyle(document.querySelector('#theme-toggle')).backgroundColor`),'rgba(0, 0, 0, 0)','Theme control blends into header');
-  const visible=await send('Accessibility.getFullAXTree');
-  assert.equal(visible.nodes.filter(row=>row.role?.value==='StaticText'&&row.name?.value===text&&!row.ignored).length,1,'Announcement read once');
-  const metrics=await evaluate(`(()=>{const strip=document.querySelector('.storefront-announcement'),copy=document.querySelector('.announcement-copy'),track=document.querySelector('.announcement-track');const range=document.createRange();range.selectNodeContents(copy);const r=range.getBoundingClientRect(),v=copy.parentElement.parentElement.getBoundingClientRect();return {height:strip.getBoundingClientRect().height,animation:getComputedStyle(track).animationName,copyLeft:r.left,copyRight:r.right,copyTop:r.top,copyBottom:r.bottom,viewLeft:v.left,viewRight:v.right,viewTop:v.top,viewBottom:v.bottom,duplicate:getComputedStyle(document.querySelector('.announcement-copy[aria-hidden]')).display};})()`);
-  if(reduced){
-   assert.equal(metrics.animation,'none');assert.equal(metrics.duplicate,'none');
-   assert.ok(metrics.copyLeft>=metrics.viewLeft&&metrics.copyRight<=metrics.viewRight+1&&metrics.copyTop>=metrics.viewTop&&metrics.copyBottom<=metrics.viewBottom+1,'Reduced motion shows full text '+JSON.stringify(metrics));
-  }else{
-   assert.ok(metrics.height>=30&&metrics.height<=34,'Compact announcement height');
-   assert.equal(metrics.animation,'storefront-announcement-scroll');
-   const x=()=>evaluate(`new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.announcement-track')).transform).m41`);
-   const first=await x();await new Promise(r=>setTimeout(r,180));assert.ok(await x()<first,'Moves right to left');
-   await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:20,y:15});
-   assert.equal(await evaluate(`getComputedStyle(document.querySelector('.announcement-track')).animationPlayState`),'running','Hover must not pause movement');
-   const hover=await x();await new Promise(r=>setTimeout(r,160));assert.ok(await x()<hover,'Keeps moving while hovered');
-   await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:width-5,y:900});
-   await until(`getComputedStyle(document.querySelector('.announcement-track')).animationPlayState==='running'`);
-   await evaluate(`document.querySelector('#theme-toggle').focus()`);
-   assert.equal(await evaluate(`document.activeElement.id`),'theme-toggle','Theme control remains keyboard accessible');
-   await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r'});await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
-   assert.equal(await evaluate(`document.documentElement.dataset.theme`),theme==='light'?'dark':'light','Enter toggles theme');
-   assert.equal(await evaluate(`getComputedStyle(document.querySelector('.announcement-track')).animationPlayState`),'running','Theme focus does not stop announcement');
-   await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r'});await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
-   assert.equal(await evaluate(`document.documentElement.dataset.theme`),theme);
-   await evaluate(`document.activeElement.blur()`);
-   const seam=await evaluate(`(()=>{const t=document.querySelector('.announcement-track'),a=t.getAnimations()[0],duration=a.effect.getTiming().duration,copies=t.children;a.pause();a.currentTime=duration-0.01;const before=copies[1].getBoundingClientRect().left;a.currentTime=0;const after=copies[0].getBoundingClientRect().left;a.play();return {difference:Math.abs(before-after),gap:copies[1].getBoundingClientRect().left-copies[0].getBoundingClientRect().right};})()`);
-   assert.ok(seam.difference<1&&Math.abs(seam.gap)<1,'Continuous loop seam '+JSON.stringify(seam));
-  }
+  assert.equal(await evaluate(`document.getAnimations().filter(a=>a.effect?.target?.closest?.('.storefront-announcement')).length`),0,'Announcement does not move');
+  const shown=await evaluate(`[...document.querySelectorAll('.announcement-list li')].filter(li=>getComputedStyle(li).display!=='none').length`);
+  assert.equal(shown,width<=480?1:width<=760?2:4,'Announcement items shown at '+width);
+  await evaluate(`document.querySelector('#theme-toggle').focus()`);
+  assert.equal(await evaluate(`document.activeElement.id`),'theme-toggle','Theme control remains keyboard accessible');
+  await evaluate(`document.activeElement.blur()`);
   await noOverflow('Header '+width+' '+theme+' reduced='+reduced);
   await evaluate(`scrollTo({top:600,behavior:'instant'})`);
-  assert.equal(await evaluate(`document.querySelector('.shop-header').getBoundingClientRect().top`),0,'Sticky starts at viewport top');
+  // Điện thoại: dải cam kết (32px) cuộn đi, chỉ hàng logo và tìm kiếm còn dính.
+  assert.equal(await evaluate(`document.querySelector('.shop-header').getBoundingClientRect().top`),width<=760?-32:0,'Sticky header position');
   await evaluate(`document.querySelector('#category-menu-toggle').click()`);
   await until(`!document.querySelector('#category-menu-panel').hidden && Number(getComputedStyle(document.querySelector('#category-menu-panel')).opacity)>.99`);
   await evaluate(`new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))`);

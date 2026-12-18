@@ -12,10 +12,13 @@
             <header class="shop-header">
                 <div class="storefront-announcement" role="region" aria-label="Thông tin mua sắm">
                     <div class="announcement-viewport">
-                        <div class="announcement-track">
-                            <span class="announcement-copy">Kiểm tra hàng tại Hà Nội · Đà Nẵng · TP.HCM • Thanh toán khi nhận hàng (COD) • Theo dõi đơn hàng và mã vận đơn • Gửi yêu cầu đổi trả ngay trong tài khoản</span>
-                            <span class="announcement-copy" aria-hidden="true">Kiểm tra hàng tại Hà Nội · Đà Nẵng · TP.HCM • Thanh toán khi nhận hàng (COD) • Theo dõi đơn hàng và mã vận đơn • Gửi yêu cầu đổi trả ngay trong tài khoản</span>
-                        </div>
+                        <!-- Dòng cam kết cố định (không chạy chữ); điện thoại chỉ hiện hai mục đầu. -->
+                        <ul class="announcement-list">
+                            <li>Còn hàng tại Hà Nội · Đà Nẵng · TP.HCM</li>
+                            <li>Thanh toán khi nhận hàng</li>
+                            <li>Theo dõi đơn và mã vận đơn</li>
+                            <li>Đổi trả ngay trong tài khoản</li>
+                        </ul>
                     </div>
                     <div class="announcement-controls">
                         <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Chế độ tối" aria-pressed="false" title="Chuyển sang giao diện tối" hidden>
@@ -807,4 +810,19 @@
                     <span class="contact-action-label">Liên hệ</span>
                 </button>
             </div>
+            <!-- Điều hướng dưới cùng trên điện thoại; dùng lại data-action/data-shop-tab sẵn có nên không cần JS riêng. -->
+            <nav class="bottom-nav" aria-label="Điều hướng nhanh">
+                <button type="button" data-shop-tab="home">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>Trang chủ
+                </button>
+                <button type="button" data-action="toggle-category-menu" aria-controls="category-menu-panel">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>Danh mục
+                </button>
+                <button type="button" data-action="open-cart">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6M10 21h.01M17 21h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>Giỏ hàng
+                </button>
+                <button type="button" data-action="my-account">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>Tài khoản
+                </button>
+            </nav>
         </div>
