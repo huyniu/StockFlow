@@ -88,6 +88,15 @@ public class AuthService {
     }
 
     /**
+     * Đăng xuất phía server: tăng auth_version nên mọi JWT đã phát cho tài khoản này (mọi thiết bị) hết hiệu lực ngay,
+     * kể cả khi token còn hạn. Cần vì token giờ được giữ lâu trên thiết bị để không phải đăng nhập lại mỗi lần mở app.
+     */
+    @Transactional
+    public void logout(Long userId) {
+        userRepository.findLockedById(userId).ifPresent(User::invalidateAccessTokens);
+    }
+
+    /**
      * Đăng nhập bằng email/password và chỉ phát JWT cho tài khoản ACTIVE đã xác thực email.
      * Sai mật khẩu hoặc tài khoản bị khóa trả cùng thông điệp để không tiết lộ trạng thái tài khoản.
      */

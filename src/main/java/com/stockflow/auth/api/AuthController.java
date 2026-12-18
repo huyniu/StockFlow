@@ -9,7 +9,9 @@ import com.stockflow.auth.dto.ResendOtpRequest;
 import com.stockflow.auth.service.AuthService;
 import com.stockflow.auth.security.ClientIpResolver;
 import com.stockflow.auth.security.RegistrationOtpRateLimiter;
+import com.stockflow.user.domain.User;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -72,5 +74,15 @@ public class AuthController {
     @Operation(summary = "Log in and receive a Bearer access token")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request));
+    }
+
+    /**
+     * Đăng xuất mọi thiết bị của tài khoản. Không có token hợp lệ thì coi như đã đăng xuất (204), không lộ trạng thái.
+     */
+    @PostMapping("/logout")
+    @Operation(summary = "Log out: revoke every access token issued to this account")
+    public ResponseEntity<Void> logout(@AuthenticationPrincipal User user) {
+        if (user != null) authService.logout(user.getId());
+        return ResponseEntity.noContent().build();
     }
 }

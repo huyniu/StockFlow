@@ -481,7 +481,9 @@ async function initialize() {
         __stockflowApp.setAuthMode('login');
         let saved;
         try {
-            saved = JSON.parse(sessionStorage.getItem(__stockflowApp.SESSION_KEY) || 'null');
+            // Phiên bền trong localStorage; phiên cũ còn trong sessionStorage được đọc một lần rồi saveSession chuyển sang.
+            saved = JSON.parse(localStorage.getItem(__stockflowApp.SESSION_KEY)
+                || sessionStorage.getItem(__stockflowApp.SESSION_KEY) || 'null');
         } catch {
             /* Storage lỗi không ngăn xem cửa hàng công khai. */
         }
@@ -489,6 +491,7 @@ async function initialize() {
             __stockflowApp.state.token = saved.token;
             try {
                 __stockflowApp.state.user = await __stockflowApp.api('/users/me', { channel: 'identity' });
+                __stockflowApp.saveSession();
             } catch (error) {
                 if (error.name !== 'AbortError') __stockflowApp.handleError(error);
             }
@@ -764,6 +767,12 @@ document.addEventListener('click', (event) => {
         else if (action === 'dismiss-notice') __stockflowApp.$('#api-notice').hidden = true;
         else if (action === 'dismiss-toast') button.closest('.toast').remove();
         else if (action === 'logout') {
+            // Báo server vô hiệu token trước khi xóa phiên trên máy; lỗi mạng không chặn việc đăng xuất tại chỗ.
+            const token = __stockflowApp.state.token;
+            if (token) {
+                fetch('/api/v1/auth/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + token }, keepalive: true })
+                    .catch(() => {});
+            }
             __stockflowApp.clearSession();
             __stockflowApp.renderIdentity();
             __stockflowApp.replaceHash();

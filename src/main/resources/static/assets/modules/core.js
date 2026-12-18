@@ -386,9 +386,11 @@ async function busy(button, operation) {
     }
 }
 
+// localStorage để giữ đăng nhập khi đóng app/tab; đăng xuất gọi server vô hiệu token trên mọi thiết bị.
 function saveSession() {
     try {
-        sessionStorage.setItem(__stockflowApp.SESSION_KEY, JSON.stringify({ token: __stockflowApp.state.token }));
+        localStorage.setItem(__stockflowApp.SESSION_KEY, JSON.stringify({ token: __stockflowApp.state.token }));
+        sessionStorage.removeItem(__stockflowApp.SESSION_KEY);
     } catch {
         /* Storage bị chặn thì phiên vẫn chạy trong bộ nhớ. */
     }
@@ -596,6 +598,7 @@ function clearSession({ preserveCart = false } = {}) {
         __stockflowApp.state.pages[key] = 0;
     });
     try {
+        localStorage.removeItem(__stockflowApp.SESSION_KEY);
         sessionStorage.removeItem(__stockflowApp.SESSION_KEY);
     } catch {
         /* Không có storage thì state hiện tại đã được xóa. */

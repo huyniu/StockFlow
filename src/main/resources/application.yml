@@ -62,7 +62,9 @@ app:
     jwt:
       # Mọi môi trường chạy ứng dụng phải cung cấp secret riêng, kể cả profile demo.
       secret: ${JWT_SECRET}
-      expiration-ms: ${JWT_EXPIRATION_MS:3600000}
+      # 7 ngày: giữ đăng nhập khi đóng app. Đăng xuất, đổi mật khẩu hoặc khóa tài khoản vẫn vô hiệu token ngay
+      # nhờ auth_version và trạng thái tài khoản được kiểm tra lại ở mỗi request.
+      expiration-ms: ${JWT_EXPIRATION_MS:604800000}
 
 vnpay:
   pay-url: https://sandbox.vnpayment.vn/paymentv2/vpcpay.html

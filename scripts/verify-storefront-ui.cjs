@@ -338,7 +338,7 @@ async function verifyStorefrontHeader(base){
    await until(`document.body.classList.contains('portal-open')`);
    await evaluate(`document.querySelector('#logout').click()`);
    await until(`!document.body.classList.contains('portal-open') && !document.querySelector('#open-login').hidden`);
-   assert.equal(await evaluate(`sessionStorage.getItem('stockflow.web.session')`),null,'Logout clears session');
+   assert.equal(await evaluate(`localStorage.getItem('stockflow.web.session')||sessionStorage.getItem('stockflow.web.session')`),null,'Logout clears session');
    user.role='CUSTOMER';
   }
   results.push({width,theme,reduced,...metrics});console.log('PASS: header '+width+' '+theme+' reduced='+reduced+'; loop/hover/keyboard, sticky, menu/search/theme'+([375,1366].includes(width)?', login/logout/admin':''));
@@ -351,7 +351,7 @@ async function verifyGuestCheckoutLogin(base){
  for(const width of [375,1366]){
   await viewport(width);await send('Page.navigate',{url:base+'/'});
   await until(`document.querySelector('#catalog-grid')?.dataset.catalogStatus==='ready'`);
-  await evaluate(`sessionStorage.removeItem('stockflow.web.session');sessionStorage.setItem('stockflow.web.cart.v1',JSON.stringify({version:1,owner:'guest',warehouse_id:1,items:[{product_id:1,quantity:2,selected:true},{product_id:2,quantity:3,selected:false}]}))`);
+  await evaluate(`localStorage.removeItem('stockflow.web.session');sessionStorage.removeItem('stockflow.web.session');sessionStorage.setItem('stockflow.web.cart.v1',JSON.stringify({version:1,owner:'guest',warehouse_id:1,items:[{product_id:1,quantity:2,selected:true},{product_id:2,quantity:3,selected:false}]}))`);
   const stamp=await evaluate('performance.timeOrigin');await send('Page.reload',{ignoreCache:true});
   await until(`performance.timeOrigin!==${stamp} && document.querySelector('#catalog-grid')?.dataset.catalogStatus==='ready' && !document.querySelector('#create-order').disabled`);
   await evaluate(`document.querySelector('[data-action="open-cart"]').click()`);await until(`document.querySelector('#cart-dialog').open`);
