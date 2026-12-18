@@ -48,6 +48,106 @@ body.portal-open > .aura-bg {
     }
 }
 
+/* Cổng quản trị trên điện thoại. Đo trước khi sửa (375px): menu lưới cao 298px + header 154px nên nội dung
+   bắt đầu ở ~480px; bảng tồn kho bị bóp còn vài chữ mỗi cột; 93 đoạn chữ dưới 12px. */
+@media (max-width: 760px) {
+    /* Menu thành một hàng tab cuộn ngang, dính trên cùng để chuyển trang mà không phải cuộn lên. */
+    #dashboard-view .sidebar {
+        position: sticky;
+        top: 0;
+        z-index: 60;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 6px;
+        height: auto;
+        min-height: 0;
+        padding: 8px 12px;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    #dashboard-view .sidebar::-webkit-scrollbar {
+        display: none;
+    }
+    #dashboard-view .sidebar nav,
+    #dashboard-view .sidebar .aftercare-sidebar,
+    #dashboard-view .sidebar .nav-group {
+        display: flex;
+        flex: none;
+        flex-direction: row;
+        gap: 6px;
+        margin: 0;
+    }
+    #dashboard-view .sidebar .nav-group[hidden],
+    #dashboard-view .sidebar [data-roles][hidden],
+    #dashboard-view .sidebar .nav-caption,
+    #dashboard-view .sidebar .nav-chevron {
+        display: none;
+    }
+    #dashboard-view .sidebar .nav-item,
+    #dashboard-view .sidebar .nav-subitem {
+        flex: none;
+        width: auto;
+        min-height: 40px;
+        padding: 8px 12px;
+        white-space: nowrap;
+        font-size: 13px;
+    }
+
+    /* Header một hàng: đường dẫn vị trí và các nút; email/phạm vi kho bỏ bớt cho gọn. */
+    #dashboard-view .portal-header {
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        min-height: 0;
+        padding: 10px 16px;
+    }
+    #dashboard-view .portal-user {
+        display: none;
+    }
+    #dashboard-view .portal-header-actions {
+        width: auto;
+        margin-left: auto;
+    }
+
+    /* Bảng nhiều cột giữ độ rộng tối thiểu và cuộn ngang trong khung, không bóp chữ thành từng mảnh. */
+    #dashboard-view .table-wrap {
+        overflow-x: auto;
+    }
+    #dashboard-view .table-wrap table:has(th:nth-child(5)),
+    #dashboard-view .table-wrap table:has(#branches-rows) {
+        min-width: 600px;
+    }
+    /* CSS cũ cho phép ngắt giữa từ ("Kh/o/Tổ/ng"); giữ cột phụ một dòng để bảng giãn ra và cuộn ngang. */
+    #dashboard-view :is(.table-wrap, .table-scroll) :is(th, td:not(:first-child)) {
+        overflow-wrap: normal;
+        white-space: nowrap;
+    }
+    #dashboard-view .section-heading .button {
+        white-space: nowrap;
+    }
+
+    /* Chữ tối thiểu 12px cho nhãn, tiêu đề cột, dòng phụ và thanh tiến trình. */
+    #dashboard-view :is(th, .badge, .meta-line, .timeline-step, .status-code, .subtle, .eyebrow, small, label),
+    #dashboard-view .pagination span,
+    #dashboard-view .catalog-count,
+    #dashboard-view .page-footer span,
+    #dashboard-view .metric-caption,
+    #dashboard-view .report-metric p,
+    #dashboard-view .revenue-column :is(.chart-value, .chart-period) {
+        font-size: 12px;
+    }
+    /* Ô bảng, nút và khối chi tiết đơn đang dùng 9–11px; 13px dễ đọc trên điện thoại. */
+    #dashboard-view :is(td, td strong, td .price, td .button, .button, .text-button),
+    #dashboard-view :is(.summary-chip, .report-metric span, .chart-heading span, .product-cell-copy strong, .ledger-movement-details strong),
+    #dashboard-view :is(.order-info, .order-info *, .order-delivery *, .order-item *, .order-total *, .order-detail-head h3) {
+        font-size: 13px;
+    }
+    #dashboard-view :is(td, td *) .badge,
+    #dashboard-view td .meta-line {
+        font-size: 12px;
+    }
+}
+
 /* Thanh điều hướng dưới cùng chỉ dành cho điện thoại. */
 .bottom-nav {
     display: none;
