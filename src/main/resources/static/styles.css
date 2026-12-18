@@ -8222,3 +8222,108 @@ body.store-map-open { overflow: hidden; }
     .store-map-actions { padding: 12px 16px; flex-wrap: wrap; gap: 8px; }
     .store-map-actions button { width: 100%; }
 }
+/* Tinh chỉnh riêng cho điện thoại, nạp cuối bundle để ghi đè các file trước mà không đổi bố cục máy tính.
+   Đo trên 375px trước khi sửa: header dính cao 145px, ô tìm kiếm chỉ 138px, hơn 160 đoạn chữ 8–11px.
+   Selector có tiền tố .shop-header / #storefront-view để mạnh hơn các quy tắc cũ cùng phạm vi. */
+@media (max-width: 760px) {
+    /* Dải thông báo (32px) cuộn đi theo trang; chỉ hàng logo và hàng tìm kiếm còn dính trên cùng. */
+    body .shop-header {
+        top: -32px;
+    }
+
+    /* Ô chi nhánh thành nút biểu tượng 44px; aria-label của nút vẫn đọc tên chi nhánh đang chọn. */
+    body .shop-header .shop-header-search-row {
+        grid-template-columns: 44px minmax(0, 1fr) 44px;
+    }
+    body .shop-header .branch-picker,
+    body .shop-header .branch-picker-toggle {
+        width: 44px;
+        min-width: 44px;
+    }
+    body .shop-header .branch-picker-toggle {
+        justify-content: center;
+        padding: 0;
+    }
+    body .shop-header #header-branch-name,
+    body .shop-header .branch-picker-toggle > .icon {
+        display: none;
+    }
+    body .shop-header .branch-picker-toggle::before {
+        content: '';
+        width: 20px;
+        height: 20px;
+        background: currentColor;
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+
+    /* Ô nhập giãn hết khung và trùng nền với khung tìm kiếm, bỏ hiệu ứng hộp lồng hộp. */
+    body .shop-header #catalog-query {
+        flex: 1 1 auto;
+        width: auto;
+        background: transparent;
+        border-color: transparent;
+        box-shadow: none;
+    }
+
+    /* Cỡ chữ tối thiểu 12px cho mọi chữ khách cần đọc. */
+    body #storefront-view .hero-copy p {
+        font-size: 14px;
+    }
+    body #storefront-view .hero-copy a,
+    body #storefront-view .discovery-heading .button,
+    body #storefront-view .catalog-toolbar .button,
+    body #storefront-view .catalog-toolbar button {
+        font-size: 14px;
+        white-space: nowrap;
+    }
+    body #storefront-view .hero-device-category,
+    body #storefront-view .hero-device-name,
+    body #storefront-view .hero-device:not(.hero-device-main) .hero-device-name {
+        font-size: 12px;
+    }
+    body #storefront-view .hero-device-price,
+    body #storefront-view .hero-device:not(.hero-device-main) .hero-device-price {
+        font-size: 13px;
+    }
+    body #storefront-view .tech-benefits strong {
+        font-size: 14px;
+    }
+    body #storefront-view .tech-benefits small,
+    body #storefront-view .home-categories-hint,
+    body #storefront-view .catalog-price-hint,
+    body #storefront-view .product-stock,
+    body #storefront-view .pagination span {
+        font-size: 12px;
+    }
+    body #storefront-view .discovery-heading a,
+    body #storefront-view .category-menu-item span,
+    body #storefront-view .catalog-brand-chips button,
+    body #storefront-view .catalog-brand-heading span,
+    body #storefront-view .quick-price-filters button,
+    body #storefront-view .catalog-filter-label,
+    body #storefront-view .catalog-spec-filter :is(label, small, button),
+    body #storefront-view .catalog-sort-label,
+    body #storefront-view .catalog-price-heading :is(span, button),
+    body #storefront-view .catalog-price-inputs :is(label, button),
+    body #storefront-view .catalog-price-details summary,
+    body #storefront-view .price-range-summary :is(strong, span),
+    body #storefront-view .pagination-actions .button,
+    body #storefront-view .shop-footer button {
+        font-size: 13px;
+    }
+
+    /* Trang chi tiết sản phẩm: breadcrumb, mã SKU, tình trạng theo chi nhánh và ghi chú mua hàng. */
+    body #storefront-view .product-page-breadcrumb :is(a, span),
+    body #storefront-view .product-breadcrumb-path a,
+    body #storefront-view .product-card-img-wrap :is(.gallery-counter, .product-photo-caption),
+    body #storefront-view .branch-stock-option small {
+        font-size: 12px;
+    }
+    body #storefront-view .shop-product-sku .mono,
+    body #storefront-view .shop-product-purchase .subtle,
+    body #storefront-view .product-specifications .subtle,
+    body #storefront-view #shop-product .meta-line {
+        font-size: 13px;
+    }
+}
