@@ -8356,6 +8356,15 @@ body.store-map-open { overflow: hidden; }
     display: none;
 }
 
+/* Dải ba lợi ích là một hàng thông tin, không cần khung riêng; chỉ giữ đường kẻ trên và dưới. */
+body #storefront-view .tech-benefits {
+    background: transparent;
+    border: 0;
+    border-block: 1px solid var(--line, #e2e8f0);
+    border-radius: 0;
+    box-shadow: none;
+}
+
 /* Cổng quản trị đọc bảng số liệu trên nền phẳng, không dùng lớp gradient loang màu của cửa hàng. */
 body.portal-open > .aura-bg {
     display: none;
@@ -8379,6 +8388,17 @@ body.portal-open > .aura-bg {
     }
     .announcement-list li:nth-child(n + 3) {
         display: none;
+    }
+
+    /* Banner nằm thẳng trên nền trang: ba thẻ sản phẩm không còn bị bọc trong một hộp trắng khác. */
+    body #storefront-view .shop-discovery > .tech-hero {
+        background: transparent;
+        border-color: transparent;
+        box-shadow: none;
+        padding-inline: 4px;
+    }
+    body #storefront-view .tech-hero .hero-showcase {
+        margin-inline: 0;
     }
 
     /* Ba lợi ích trùng nội dung với dòng cam kết ở đầu trang; bỏ để sản phẩm lên gần hơn. */
