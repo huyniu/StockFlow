@@ -348,8 +348,12 @@ async function verifyScrollMotion(width, theme) {
                 assert.equal(await evaluate(`getComputedStyle(document.querySelector('.hero-shop-button')).backgroundColor`), 'rgb(255, 255, 255)', 'Hero CTA stays white on the dark stage in both themes');
                 assert.ok((await evaluate(`getComputedStyle(document.querySelector('.shop-hero')).backgroundImage`)).startsWith('radial-gradient'), 'Hero uses static gradients');
                 assert.equal(await evaluate(`document.querySelectorAll('.shop-hero a, .shop-hero img').length`), 1, 'Hero shows the exploded device and one CTA, no product cards');
-                assert.equal(await evaluate(`document.querySelectorAll('.stage-part').length`), 5);
+                assert.equal(await evaluate(`document.querySelectorAll('.stage-object:not([hidden]) .stage-part').length`), 5);
                 assert.ok(await evaluate(`(()=>{const hero=document.querySelector('.shop-hero').getBoundingClientRect();return [...document.querySelectorAll('.stage-labels li')].every(label=>{const r=label.getBoundingClientRect();return r.right<=hero.right&&r.bottom<=hero.bottom})})()`), 'Hero labels are not clipped');
+                for (const device of ['laptop', 'audio', 'phone']) {
+                    await evaluate(`document.querySelector('[data-stage-device=${device}]').click()`);
+                    await until(`(()=>{const open=[...document.querySelectorAll('.stage-object:not([hidden])')];return open.length===1&&open[0].dataset.device==='${device}'&&document.querySelector('[data-stage-device][aria-pressed=true]').dataset.stageDevice==='${device}'})()`);
+                }
                 assert.equal(await evaluate(`document.querySelectorAll('.hero-atmosphere,.hero-label,#storefront-view .eyebrow,.catalog-demo-note').length`), 0);
                 assert.ok(await evaluate(`document.documentElement.scrollWidth<=innerWidth+1`));
             }

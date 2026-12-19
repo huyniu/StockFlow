@@ -1,5 +1,6 @@
-/* Đầu trang: điện thoại tách lớp theo phép chiếu trục đo. Không dùng perspective, nên vị trí nhãn và trục lắp ráp
-   tính thẳng được từ --pw (rộng máy) và --gap (khoảng cách lớp): sin(58deg) = 0.848 là độ dịch dọc của mỗi lớp. */
+/* Đầu trang: thiết bị tách lớp theo phép chiếu trục đo. Không dùng perspective, nên vị trí nhãn và trục lắp ráp
+   tính thẳng được từ kích thước lớp (--w, --h) và --gap: sin(58deg) = 0.848 là độ dịch dọc của mỗi lớp.
+   --rx, --ry là góc phải của lớp sau khi chiếu; --fx, --fy là góc gần người xem nhất. */
 :root {
     --stage-ink: #070b18;
 }
@@ -70,8 +71,30 @@
 /* Gốc tọa độ là tâm bo mạch; lệch trái để dành chỗ cho nhãn. */
 .stage-object {
     position: absolute;
-    top: 50%;
+    --w: var(--pw);
+    --h: calc(var(--pw) * 2);
+    --r: calc(var(--pw) * 0.17);
+    --rx: calc(var(--w) * 0.37 + var(--h) * 0.32);
+    --ry: calc(var(--h) * 0.19 - var(--w) * 0.17);
+    --fx: calc(var(--h) * 0.33 - var(--w) * 0.37);
+    --fy: calc(var(--h) * 0.19 + var(--w) * 0.17);
+    top: calc(50% - 24px);
     left: calc(50% - 44px);
+}
+.stage-object[data-device='laptop'] {
+    --w: calc(var(--pw) * 1.68);
+    --h: calc(var(--pw) * 1.16);
+    --r: calc(var(--pw) * 0.088);
+}
+/* Lớp tròn chiếu thành elip: điểm ngoài cùng bên phải nằm ngang tâm. */
+.stage-object[data-device='audio'] {
+    --w: calc(var(--pw) * 1.72);
+    --h: var(--w);
+    --r: 50%;
+    --rx: calc(var(--w) * 0.51);
+    --ry: 0px;
+    --fx: 0px;
+    --fy: calc(var(--w) * 0.27);
 }
 .stage-rig {
     transform: rotateX(58deg) rotateZ(-42deg);
@@ -79,10 +102,10 @@
 }
 .stage-part {
     position: absolute;
-    top: calc(var(--pw) * -1);
-    left: calc(var(--pw) / -2);
-    width: var(--pw);
-    height: calc(var(--pw) * 2);
+    top: calc(var(--h) / -2);
+    left: calc(var(--w) / -2);
+    width: var(--w);
+    height: var(--h);
     translate: 0 0 calc(var(--i) * var(--gap));
     transform-style: preserve-3d;
 }
@@ -96,7 +119,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: calc(var(--pw) * 0.17);
+    border-radius: var(--r);
     background: var(--edge);
     transform: translateZ(-4px);
 }
@@ -105,6 +128,13 @@
 .stage-board { --edge: #d0934a; }
 .stage-display { --edge: #1d4ed8; }
 .stage-glass { --edge: rgb(190 220 255 / 16%); }
+.stage-keyboard { --edge: #566789; }
+.stage-magnet { --edge: #050914; }
+/* Đệm tai rỗng giữa nên cạnh cũng phải là vòng, không phải đĩa đặc. */
+.stage-cushion::before {
+    background: none;
+    border: calc(var(--w) * 0.22) solid #0f182c;
+}
 /* Tín hiệu chạy quanh chip; chỉ đổi opacity nên không phải vẽ lại. */
 .stage-signal {
     position: absolute;
@@ -125,14 +155,14 @@
     height: calc(var(--gap) * 3.392);
     border-left: 1px dashed rgb(167 196 255 / 45%);
 }
-.stage-axes i:nth-child(1) { translate: calc(var(--pw) * 1.0) calc(var(--pw) * 0.21 - 50%); }
-.stage-axes i:nth-child(2) { translate: calc(var(--pw) * -1.0) calc(var(--pw) * -0.21 - 50%); }
-.stage-axes i:nth-child(3) { translate: calc(var(--pw) * 0.29) calc(var(--pw) * 0.55 - 50%); }
+.stage-axes i:nth-child(1) { translate: var(--rx) calc(var(--ry) - 50%); }
+.stage-axes i:nth-child(2) { translate: calc(var(--rx) * -1) calc(var(--ry) * -1 - 50%); }
+.stage-axes i:nth-child(3) { translate: var(--fx) calc(var(--fy) - 50%); }
 
 .stage-labels {
     position: absolute;
-    top: calc(var(--pw) * 0.21);
-    left: calc(var(--pw) * 1.03);
+    top: var(--ry);
+    left: calc(var(--rx) + 4px);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -152,6 +182,38 @@
     content: '';
     width: 22px;
     border-top: 1px solid rgb(167 196 255 / 55%);
+}
+
+.stage-switch {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    display: flex;
+    gap: 4px;
+    translate: -50% 0;
+}
+#storefront-view .stage-switch button {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-bottom: 2px solid rgb(167 196 255 / 22%);
+    background: none;
+    color: #9fb0d2;
+    font-size: 13px;
+    font-weight: 550;
+    white-space: nowrap;
+    cursor: pointer;
+}
+#storefront-view .stage-switch button:hover {
+    color: #fff;
+}
+#storefront-view .stage-switch button[aria-pressed='true'] {
+    border-bottom-color: #fff;
+    color: #fff;
+}
+#storefront-view .stage-switch button:focus-visible {
+    outline: 3px solid #7db4ff;
+    outline-offset: -3px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -234,7 +296,7 @@
         margin: 12px 0 18px;
     }
     .stage {
-        height: calc(var(--pw) * 1.142 + var(--gap) * 3.392 + 44px);
+        height: calc(var(--pw) * 1.142 + var(--gap) * 3.392 + 92px);
     }
     .stage-object {
         left: calc(var(--pw) * 1.04 + 20px);
