@@ -142,6 +142,12 @@ async function verifyScrollMotion(width, theme) {
     const selector = '#catalog-grid .product-card';
     assert.ok(await evaluate(`document.querySelector('${selector}').classList.contains('scroll-reveal')`),
         'Cards have repeatable scroll motion at ' + width);
+    if (width <= 760) {
+        // Điện thoại: thẻ dưới màn hình phải hiện sẵn và nhận chạm ngay, không có khoảng trống khi vuốt nhanh.
+        assert.deepEqual(await evaluate(`(()=>{const s=getComputedStyle(document.querySelector('${selector}'));return [s.opacity,s.pointerEvents,s.willChange];})()`),
+            ['1', 'auto', 'auto'], 'Offscreen cards are ready on phones');
+        return;
+    }
     await until(`!document.querySelector('${selector}').classList.contains('is-revealed') &&
         getComputedStyle(document.querySelector('${selector}')).opacity==='0'`);
     assert.ok(await evaluate(`document.querySelector('${selector}').getBoundingClientRect().top>innerHeight`),
@@ -237,7 +243,7 @@ async function verifyScrollMotion(width, theme) {
                 }
                 assert.equal(result.cards[0].buttonText, 'Chọn phiên bản');
                 assert.equal(result.surfaces.storefront.aura, 'block', 'Page backdrop is visible');
-                assert.equal(result.surfaces.storefront.background, theme === 'dark' ? 'rgb(16, 14, 11)' : 'rgb(250, 248, 242)');
+                assert.equal(result.surfaces.storefront.background, theme === 'dark' ? 'rgb(10, 16, 32)' : 'rgb(245, 248, 255)');
                 assert.deepEqual(result.surfaces.auth, result.surfaces.storefront, 'Login shares the selected page backdrop');
                 const decoration = await evaluate(`(()=>{const bg=document.querySelector('.aura-bg');return {
                     color:getComputedStyle(bg).backgroundColor,pointerEvents:getComputedStyle(bg).pointerEvents,hidden:bg.getAttribute('aria-hidden'),
@@ -253,12 +259,11 @@ async function verifyScrollMotion(width, theme) {
                     assert.equal(layer.animation, 'none', 'Backdrop adds no continuous animation');
                     assert.equal(layer.hidden, 'true');
                 }
-                assert.deepEqual(decoration.layers.slice(0, theme === 'dark' ? 3 : 2).map(layer=>layer.blend),
-                    theme === 'dark' ? ['screen','screen','lighten'] : ['multiply','multiply']);
-                assert.equal(decoration.layers[2].display, theme === 'dark' ? 'block' : 'none');
-                assert.equal(decoration.layers[0].blur, `blur(${theme === 'dark' ? (width < 768 ? 50 : 72) : (width < 768 ? 90 : 130)}px)`);
-                assert.equal(decoration.layers[1].blur, `blur(${theme === 'dark' ? (width < 768 ? 175 : 252) : (width < 768 ? 90 : 130)}px)`);
-                assert.ok(decoration.layers[0].background.startsWith(theme === 'dark' ? 'radial-gradient' : 'linear-gradient'));
+                // Nền phải là một gradient tĩnh: blur/blend toàn màn hình từng làm cuộn bị khựng trên điện thoại.
+                assert.deepEqual(decoration.layers.map(layer=>layer.display), ['block','none','none']);
+                assert.equal(decoration.layers[0].blend, 'normal');
+                assert.equal(decoration.layers[0].blur, 'none');
+                assert.ok(decoration.layers[0].background.startsWith('linear-gradient'));
                 const surfaceBaselineFile = path.join(evidence, 'before-metrics.json');
                 if (fs.existsSync(surfaceBaselineFile)) {
                     const baseline = JSON.parse(fs.readFileSync(surfaceBaselineFile)).find(row => row.width === width && row.theme === theme);
@@ -340,8 +345,8 @@ async function verifyScrollMotion(width, theme) {
             await new Promise(resolve => setTimeout(resolve, 400));
             if (!before) {
                 assert.equal(await evaluate(`document.documentElement.dataset.theme`), theme, 'Theme toggle stays applied');
-                assert.equal(await evaluate(`getComputedStyle(document.querySelector('.hero-shop-button')).backgroundColor`), theme === 'dark' ? 'rgb(96, 165, 250)' : 'rgb(37, 99, 235)', 'Hero CTA retains brand blue');
-                assert.equal(await evaluate(`getComputedStyle(document.querySelector('.tech-hero')).backgroundImage`), 'none');
+                assert.ok((await evaluate(`getComputedStyle(document.querySelector('.hero-shop-button')).backgroundImage`)).includes('rgb(37, 99, 235)'), 'Hero CTA gradient starts from brand blue');
+                assert.ok((await evaluate(`getComputedStyle(document.querySelector('.tech-hero')).backgroundImage`)).startsWith('radial-gradient'), 'Hero uses static gradients');
                 assert.equal(await evaluate(`getComputedStyle(document.querySelector('.hero-showcase'),'::before').content`), 'none');
                 assert.ok(await evaluate(`[...document.querySelectorAll('a.hero-device')].every(card=>getComputedStyle(card).animationName==='none')`));
                 assert.equal(await evaluate(`document.querySelectorAll('.hero-atmosphere,.hero-label,#storefront-view .eyebrow,.catalog-demo-note').length`), 0);

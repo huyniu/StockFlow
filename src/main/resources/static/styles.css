@@ -8758,7 +8758,7 @@ body #storefront-view .product-card .product-price {
     background: linear-gradient(90deg, #2563eb, #7c3aed 55%, #06b6d4);
 }
 
-/* ---------- Cổng quản trị kiểu dashboard: sidebar gradient, mục đang chọn phát sáng, header kính mờ, thẻ KPI ---------- */
+/* ---------- Cổng quản trị kiểu dashboard: sidebar gradient, mục đang chọn phát sáng, thẻ KPI ---------- */
 :root:not(#_) #dashboard-view .sidebar {
     background:
         radial-gradient(360px 240px at 0% 0%, rgb(79 70 229 / 35%), transparent 70%),
@@ -8777,9 +8777,7 @@ body #storefront-view .product-card .product-price {
     position: sticky;
     top: 0;
     z-index: 20;
-    background: color-mix(in srgb, var(--surface, #fff) 82%, transparent);
-    backdrop-filter: saturate(1.4) blur(12px);
-    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    background: var(--surface, #fff);
 }
 :root:not(#_) #dashboard-view .report-metric {
     position: relative;
@@ -8816,4 +8814,129 @@ body #storefront-view .product-card .product-price {
     :root:not(#_) #dashboard-view .portal-header {
         position: static;
     }
+}
+
+/* ---------- Độ mượt: nền trang là một gradient tĩnh ----------
+   Trước đây ba lớp phủ toàn màn hình dùng blur 50–252px + mix-blend-mode nên mỗi khung hình cuộn đều phải trộn lại. */
+:root:not(#_) body > .aura-bg > .aura-layer {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    filter: none;
+    mix-blend-mode: normal;
+    opacity: 1;
+}
+:root:not(#_) body > .aura-bg > .aura-layer:not(.aura-layer-1) {
+    display: none;
+}
+:root:not(#_) body > .aura-bg > .aura-layer-1 {
+    background: linear-gradient(180deg, #f5f8ff 0%, #eaf1ff 55%, #dfe9fd 100%);
+}
+:root[data-theme='dark']:not(#_) body > .aura-bg > .aura-layer-1 {
+    background: linear-gradient(180deg, #0a1020 0%, #0b1430 60%, #101a3f 100%);
+}
+:root:not(#_) body.portal-open > .aura-bg {
+    display: none;
+}
+:root:not(#_) #auth-page-form-slot {
+    backdrop-filter: none;
+}
+:root:not(#_) button,
+:root:not(#_) a,
+:root:not(#_) summary,
+:root:not(#_) label {
+    touch-action: manipulation;
+}
+/* Màn hình cảm ứng: nội dung có sẵn ngay, không ẩn và chặn chạm trong lúc chờ hiệu ứng hiện dần. */
+@media (hover: none), (max-width: 760px) {
+    :root:not(#_) .scroll-reveal,
+    :root:not(#_) .scroll-reveal:not(.is-revealed) {
+        opacity: 1;
+        translate: none;
+        transition: none;
+        will-change: auto;
+        pointer-events: auto;
+    }
+    :root:not(#_) #storefront-view .hero-device {
+        animation: none;
+    }
+    :root:not(#_) :is(.button, .add-button, .header-button, .cart-trigger, .category-menu-item, .bottom-nav button):active {
+        opacity: 0.7;
+    }
+}
+
+/* ---------- Chế độ tối: thẻ trong banner theo nền tối, ảnh vẫn đặt trên ô trắng ---------- */
+:root[data-theme='dark']:not(#_) #storefront-view .hero-device:not(.hero-device-skeleton) {
+    background: #16233c;
+    border-color: #2b3d5e;
+    box-shadow: 0 10px 24px rgb(0 0 0 / 35%);
+}
+:root[data-theme='dark']:not(#_) #storefront-view .hero-device-information {
+    background: #16233c;
+}
+:root[data-theme='dark']:not(#_) #storefront-view .hero-device-name {
+    color: #f1f5f9;
+}
+:root[data-theme='dark']:not(#_) #storefront-view .hero-device-category {
+    color: #a5b4cc;
+}
+:root[data-theme='dark']:not(#_) #storefront-view .hero-device-price {
+    color: #7db4ff;
+}
+
+/* ---------- Banner điện thoại: lề đều, thẻ thẳng hàng, ảnh đủ lớn để nhận ra sản phẩm ---------- */
+@media (max-width: 760px) {
+    :root:not(#_) #storefront-view .shop-discovery > .tech-hero {
+        padding: 22px 18px 18px;
+    }
+    :root:not(#_) #storefront-view .tech-hero .hero-copy h1 {
+        margin-top: 0;
+    }
+    :root:not(#_) #storefront-view .hero-showcase {
+        height: 288px;
+        margin: 0;
+    }
+    :root:not(#_) #storefront-view .hero-showcase::before {
+        display: none;
+    }
+    :root:not(#_) #storefront-view .hero-device {
+        rotate: 0deg;
+        box-shadow: none;
+    }
+    :root:not(#_) #storefront-view .hero-device-main {
+        inset: 0 auto 0 0;
+        width: calc(54% - 5px);
+        height: 100%;
+    }
+    :root:not(#_) #storefront-view .hero-device:is(.hero-device-secondary, .hero-device-tertiary) {
+        right: 0;
+        width: calc(46% - 5px);
+        height: 139px;
+    }
+    :root:not(#_) #storefront-view .hero-showcase[data-count='1'] .hero-device-main {
+        width: 100%;
+    }
+    :root:not(#_) #storefront-view .hero-showcase[data-count='2'] .hero-device-secondary {
+        top: 0;
+        height: 100%;
+    }
+    :root:not(#_) #storefront-view .hero-device img {
+        inset: 8px;
+        width: calc(100% - 16px);
+        height: calc(100% - 16px);
+        padding: 0;
+    }
+    :root:not(#_) #storefront-view .home-categories-hint {
+        display: none;
+    }
+}
+:root:not(#_) #storefront-view .home-categories-heading h2 {
+    letter-spacing: -0.01em;
+}
+/* Màu gốc trùng mép trên của gradient để không lộ dải khác màu khi kéo quá đầu trang trên iPhone. */
+:root:not(#_) body:not(.portal-open) {
+    background: #f5f8ff;
+}
+:root[data-theme='dark']:not(#_) body:not(.portal-open) {
+    background: #0a1020;
 }

@@ -601,7 +601,7 @@ for(const width of [320,375,414,768,1366]) {
    await evaluate(`if(document.documentElement.dataset.theme!=='${theme}')document.querySelector('#auth-theme-toggle').click()`);await noOverflow('Login '+width+' '+theme);
    assert.equal(await evaluate(`document.querySelector('#auth-theme-toggle').getAttribute('aria-pressed')`),String(theme==='dark'));
    assert.equal(await evaluate(`getComputedStyle(document.querySelector('.auth-page-form-side')).backgroundColor`),'rgba(0, 0, 0, 0)');
-   assert.equal(await evaluate(`getComputedStyle(document.body).backgroundColor`),theme==='dark'?'rgb(16, 14, 11)':'rgb(250, 248, 242)');
+   assert.equal(await evaluate(`getComputedStyle(document.body).backgroundColor`),theme==='dark'?'rgb(10, 16, 32)':'rgb(245, 248, 255)');
    if(width<801)assert.equal(await evaluate(`getComputedStyle(document.querySelector('.auth-page-art')).display`),'none');
    await screenshot('login-'+width+'-'+theme);
   }
