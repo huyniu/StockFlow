@@ -126,12 +126,6 @@
             animation-timeline: scroll(root);
             animation-range: 0 620px;
         }
-        /* Thẻ sản phẩm nhô lên khi vào màn hình; dùng translate và scale riêng nên không đụng hiệu ứng rê chuột. */
-        #storefront-view .product-card {
-            animation: card-rise linear both;
-            animation-timeline: view();
-            animation-range: entry 0% entry 70%;
-        }
     }
 }
 @keyframes spot-arrive {
@@ -173,9 +167,6 @@
 @keyframes hero-recede {
     to { transform: translateY(17%) scale(0.93); opacity: 0.25; }
 }
-@keyframes card-rise {
-    from { translate: 0 46px; scale: 0.93; }
-}
 
 /* ---------- Mở sản phẩm: ảnh trên thẻ phóng thành ảnh chi tiết ---------- */
 ::view-transition {
@@ -193,6 +184,111 @@
 ::view-transition-old(root),
 ::view-transition-new(root) {
     animation-duration: 0.24s;
+}
+
+/* ---------- Đổi sáng tối: vòng tròn loang ---------- */
+.theme-spread {
+    position: fixed;
+    z-index: 9998;
+    width: 200px;
+    height: 200px;
+    margin: -100px;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+/* ---------- Nền WebGL của đầu trang ---------- */
+.spot-flow {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+#storefront-view .shop-hero.has-flow .spot {
+    background: none;
+}
+.shop-hero.has-flow .spot-light b {
+    display: none;
+}
+
+/* ---------- Chữ, tia lửa, vệt sáng ---------- */
+.fx-word {
+    display: inline-block;
+    white-space: nowrap;
+}
+.fx-letter {
+    display: inline-block;
+}
+.fx-burst {
+    position: fixed;
+    z-index: 9999;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+.fx-burst i {
+    position: absolute;
+    top: -1.5px;
+    left: 0;
+    width: 13px;
+    height: 3px;
+    border-radius: 2px;
+    background: #7cc4ff;
+    transform-origin: 0 50%;
+}
+.fx-burst i:nth-of-type(3n) { background: #ffb454; }
+.fx-burst i:nth-of-type(3n + 1) { background: #fff; box-shadow: 0 0 0 0.5px rgb(37 99 235 / 45%); }
+.fx-burst b {
+    position: absolute;
+    inset: -42px;
+    border: 2.5px solid #60a5fa;
+    border-radius: 50%;
+}
+.fx-shine {
+    position: absolute;
+    z-index: 1;
+    inset: 0 auto 0 0;
+    width: 42%;
+    background: linear-gradient(90deg, transparent, rgb(147 197 253 / 60%), rgb(255 255 255 / 85%), transparent);
+    pointer-events: none;
+}
+/* Viền sáng chạy quanh nút chính ở đầu trang. */
+#storefront-view .spot-actions .spot-open {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+.spot-open::before,
+.spot-open::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+}
+.spot-open::before {
+    top: 50%;
+    left: 50%;
+    width: 220px;
+    height: 220px;
+    margin: -110px;
+    background: conic-gradient(#fff 0 12%, #2563eb 28%, #22d3ee 36%, #fff 50% 62%, #f97316 78%, #facc15 86%, #fff);
+}
+.spot-open::after {
+    inset: 3px;
+    border-radius: inherit;
+    background: #fff;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .spot.is-live .spot-open::before {
+        animation: border-run 2.6s linear infinite;
+    }
+    .shop-hero.is-away .spot-open::before {
+        animation-play-state: paused;
+    }
+}
+@keyframes border-run {
+    to { transform: rotate(1turn); }
 }
 
 /* ---------- Thêm vào giỏ ---------- */

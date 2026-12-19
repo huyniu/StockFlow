@@ -342,7 +342,7 @@ async function verifyScrollMotion(width, theme) {
         await new Promise(resolve => setTimeout(resolve, 750));
         for (const theme of ['light', 'dark']) {
             await evaluate(`if(document.documentElement.dataset.theme!=='${theme}')document.querySelector('#theme-toggle').click();window.scrollTo({top:0,behavior:'instant'})`);
-            await new Promise(resolve => setTimeout(resolve, 400));
+            await until(`document.documentElement.dataset.theme==='${theme}'&&!document.querySelector('.theme-spread')`);
             if (!before) {
                 assert.equal(await evaluate(`document.documentElement.dataset.theme`), theme, 'Theme toggle stays applied');
                 assert.equal(await evaluate(`getComputedStyle(document.querySelector('.spot-open')).backgroundColor`), 'rgb(255, 255, 255)', 'Hero CTA stays white on the dark stage in both themes');

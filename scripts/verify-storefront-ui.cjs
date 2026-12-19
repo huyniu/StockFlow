@@ -126,6 +126,12 @@ async function supportTextContrast(selectors,label){
  const luminance=rgb=>rgb.map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);}).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
  for(const row of colors){const a=luminance(row.foreground),b=luminance(row.background),ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);assert.ok(ratio>=4.5,`${label} ${row.selector} contrast ${ratio.toFixed(2)}: ${row.text}`);}
 }
+/** Màu mới được áp dụng ở khung hình kế tiếp sau khi vòng tròn loang phủ kín, nên chờ nó đổi xong. */
+async function toggleTheme(selector){
+ const before=await evaluate('document.documentElement.dataset.theme');
+ await evaluate(`document.querySelector('${selector}').click()`);
+ await until(`document.documentElement.dataset.theme!=='${before}'&&!document.querySelector('.theme-spread')`);
+}
 async function verifyStoreMap(base){
  const choices=[{id:11,code:'WH-HAN-01',name:'Kho Hà Nội'},{id:22,code:'WH-DAD-01',name:'Kho Đà Nẵng'},{id:33,code:'WH-SGN-01',name:'Kho TP.HCM'}];
  branchFixtures=choices;
@@ -136,7 +142,7 @@ async function verifyStoreMap(base){
  for(const width of [320,375,768,1366])for(const theme of ['light','dark']){
   await viewport(width,850);await send('Page.navigate',{url:base+'/'});
   await until(`document.querySelector('#catalog-grid')?.dataset.catalogStatus==='ready' && !document.querySelector('#header-branch-picker').disabled`);
-  await evaluate(`if(document.documentElement.dataset.theme!==${JSON.stringify(theme)})document.querySelector('#theme-toggle').click()`);
+  if(await evaluate('document.documentElement.dataset.theme')!==theme)await toggleTheme('#theme-toggle');
   const before=await state();
   await open();
   assert.equal(await evaluate(`document.activeElement.id`),'store-map-title');
@@ -210,7 +216,7 @@ async function verifyContactAi(base){
   await viewport(width,850);
   await send('Page.navigate',{url:base+'/'});
   await until(`document.querySelector('#catalog-grid')?.dataset.catalogStatus==='ready' && document.querySelector('#ai-chat-modal')`);
-  await evaluate(`if(document.documentElement.dataset.theme!==${JSON.stringify(theme)})document.querySelector('#theme-toggle').click()`);
+  if(await evaluate('document.documentElement.dataset.theme')!==theme)await toggleTheme('#theme-toggle');
   assert.equal(await evaluate(`document.querySelector('#contact-panel').contains(document.querySelector('#ai-chat-toggle')) && !document.querySelector('.ai-chat-btn')`),true);
   await evaluate(`document.querySelector('#contact-toggle').scrollIntoView({block:'center',behavior:'instant'});document.querySelector('#contact-toggle').click()`);
   await until(`!document.querySelector('#contact-panel').inert`);
@@ -234,11 +240,11 @@ async function verifyContactAi(base){
   assert.equal(await evaluate(`document.querySelectorAll('#ai-messages b').length`),0,'Replies remain plain text');
   await supportTextContrast(['.ai-title','.ai-subtitle','.ai-msg','.ai-chip','#ai-input'],`Chat ${width} ${theme}`);
   const palette=await evaluate(`[getComputedStyle(document.querySelector('#contact-panel')).backgroundColor,getComputedStyle(document.querySelector('#ai-chat-modal')).backgroundColor]`);
-  await evaluate(`document.querySelector('#theme-toggle').click()`);
+  await toggleTheme('#theme-toggle');
   const switched=await evaluate(`[getComputedStyle(document.querySelector('#contact-panel')).backgroundColor,getComputedStyle(document.querySelector('#ai-chat-modal')).backgroundColor]`);
   assert.ok(palette.every((color,i)=>color!==switched[i]),'Contact and chat change surface immediately when toggling theme');
   await supportTextContrast(['.ai-title','.ai-subtitle','.ai-msg','.ai-chip','#ai-input'],`Live theme switch ${width} ${theme}`);
-  await evaluate(`document.querySelector('#theme-toggle').click()`);
+  await toggleTheme('#theme-toggle');
   await screenshot(`contact-ai-chat-${width}-${theme}`);
   await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
   await until(`document.querySelector('#ai-chat-modal').hidden && document.activeElement.id==='contact-toggle'`);
@@ -306,11 +312,11 @@ async function verifyStorefrontHeader(base){
   await evaluate(`document.querySelector('#catalog-query').value='';document.querySelector('#catalog-query').dispatchEvent(new Event('input',{bubbles:true}));document.activeElement.blur();scrollTo({top:0,behavior:'instant'})`);
   if(width===375||width===1366)await screenshot('header-'+width+'-'+theme+(reduced?'-reduced':''));
   // Both header theme controls use the same persisted preference.
-  await evaluate(`document.querySelector('#theme-toggle').click()`);
+  await toggleTheme('#theme-toggle');
   const other=theme==='light'?'dark':'light';
   assert.equal(await evaluate(`document.documentElement.dataset.theme`),other);
   assert.equal(await evaluate(`document.querySelector('#portal-theme-toggle').getAttribute('aria-pressed')`),String(other==='dark'));
-  await evaluate(`document.querySelector('#theme-toggle').click()`);
+  await toggleTheme('#theme-toggle');
   if(width===375||width===1366){
    await evaluate(`document.querySelector('#open-login').click()`);await until(`location.pathname==='/login'`);
    assert.equal(await evaluate(`document.querySelector('.storefront-announcement').getBoundingClientRect().height`),0,'No announcement on login page');
@@ -329,8 +335,8 @@ async function verifyStorefrontHeader(base){
    assert.equal(await evaluate(`document.querySelector('.storefront-announcement').getBoundingClientRect().height`),0,'No announcement in admin');
    assert.equal(await evaluate(`document.querySelector('#identity-email').textContent`),user.email);
    assert.equal(await evaluate(`document.querySelector('#identity-role').textContent`),'Quản trị viên');
-   await evaluate(`document.querySelector('#portal-theme-toggle').click()`);assert.equal(await evaluate(`document.documentElement.dataset.theme`),other);
-   await evaluate(`document.querySelector('#portal-theme-toggle').click()`);
+   await toggleTheme('#portal-theme-toggle');assert.equal(await evaluate(`document.documentElement.dataset.theme`),other);
+   await toggleTheme('#portal-theme-toggle');
    await noOverflow('Admin header '+width);await screenshot('header-admin-'+width+'-'+theme+(reduced?'-reduced':''));
    await evaluate(`document.querySelector('.portal-header [data-action="open-shop"]').click()`);
    await until(`!document.body.classList.contains('portal-open') && !document.querySelector('#header-account').hidden`);
@@ -598,7 +604,7 @@ async function verifyScrolledCategoryMenu(base){
 for(const width of [320,375,414,768,1366]) {
   await viewport(width);await send('Page.navigate',{url:base+'/login'});await until(`document.body.classList.contains('auth-page-open') && document.querySelector('#auth-dialog').open`);console.log('Login viewport '+width);
   for(const theme of ['light','dark']) {
-   await evaluate(`if(document.documentElement.dataset.theme!=='${theme}')document.querySelector('#auth-theme-toggle').click()`);await noOverflow('Login '+width+' '+theme);
+   if(await evaluate('document.documentElement.dataset.theme')!==theme)await toggleTheme('#auth-theme-toggle');await noOverflow('Login '+width+' '+theme);
    assert.equal(await evaluate(`document.querySelector('#auth-theme-toggle').getAttribute('aria-pressed')`),String(theme==='dark'));
    assert.equal(await evaluate(`getComputedStyle(document.querySelector('.auth-page-form-side')).backgroundColor`),'rgba(0, 0, 0, 0)');
    assert.equal(await evaluate(`getComputedStyle(document.body).backgroundColor`),theme==='dark'?'rgb(10, 16, 32)':'rgb(245, 248, 255)');

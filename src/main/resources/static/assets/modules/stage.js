@@ -1,4 +1,5 @@
 import { app } from '/assets/modules/context.js';
+import { cascade } from '/assets/modules/effects.js';
 
 /** Đầu trang cận cảnh: mục lục, tự chuyển sản phẩm và mở đúng trang chi tiết. */
 export function initializeStage() {
@@ -18,7 +19,9 @@ export function initializeStage() {
         (entries) => {
             const visible = entries.find((entry) => entry.intersectionRatio >= 0.6);
             if (!visible) return;
-            current = spots.indexOf(visible.target);
+            const arrived = spots.indexOf(visible.target);
+            if (arrived !== current) cascade(visible.target.querySelector('h2'), 'wave');
+            current = arrived;
             buttons.forEach((button, index) => button.setAttribute('aria-current', String(index === current)));
             spots.forEach((spot, index) => spot.classList.toggle('is-live', index === current));
         },
@@ -62,6 +65,13 @@ export function initializeStage() {
     });
     hero.classList.add('is-auto');
 
+    if (!reducedMotion.matches) {
+        if (!CSS.supports('animation-timeline: view()')) scrubWithScroll(track, spots);
+        const flow = () => import('/assets/modules/flow.js').then(({ startFlow }) => startFlow(hero, track, spots)).catch(() => {});
+        if (document.readyState === 'complete') flow();
+        else window.addEventListener('load', flow, { once: true });
+    }
+
     // Máy nghiêng nhẹ theo con trỏ trên thiết bị có chuột.
     if (reducedMotion.matches || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     let frame = 0;
@@ -82,4 +92,36 @@ export function initializeStage() {
         hero.style.setProperty('--look-x', '0');
         hero.style.setProperty('--look-y', '0');
     });
+}
+
+/** Safari trước bản 26 chưa có animation-timeline: cùng các khung hình trong effects.css nhưng tua theo vị trí cuộn. */
+function scrubWithScroll(track, spots) {
+    const text = (drift) => [
+        { translate: drift + '% 0', opacity: 0 },
+        { translate: '0 0', opacity: 1 },
+        { translate: -drift + '% 0', opacity: 0 },
+    ];
+    const reels = spots.map((spot) =>
+        [
+            ['.spot-figure', [{ translate: '46% 6%', scale: 0.68 }, { translate: '0 0', scale: 1 }, { translate: '-34% 4%', scale: 1.22 }]],
+            ['h2', text(26)],
+            ['.spot-copy > p', text(55)],
+            ['.spot-actions', text(85)],
+        ].map(([selector, keyframes]) => {
+            const reel = spot.querySelector(selector).animate(keyframes, { duration: 1000, fill: 'both' });
+            reel.pause();
+            return reel;
+        }),
+    );
+    let frame = 0;
+    const sync = () => {
+        frame = 0;
+        const position = track.scrollLeft / track.clientWidth;
+        reels.forEach((group, index) => {
+            const at = Math.max(0, Math.min(999, 500 + (position - index) * 500));
+            group.forEach((reel) => { reel.currentTime = at; });
+        });
+    };
+    track.addEventListener('scroll', () => { frame ||= requestAnimationFrame(sync); }, { passive: true });
+    sync();
 }

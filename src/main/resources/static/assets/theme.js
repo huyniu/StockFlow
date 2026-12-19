@@ -42,6 +42,35 @@
         });
     }
 
+    /**
+     * Màu mới loang thành vòng tròn từ nút vừa bấm, phủ kín rồi mới đổi bảng màu.
+     * Dùng lớp phủ thường thay cho View Transition: chụp cả trang để chuyển cảnh từng làm Chrome sập trong kiểm thử.
+     */
+    function spreadTheme(button, theme) {
+        document.querySelector('.theme-spread')?.remove();
+        if (!root.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            applyTheme(theme);
+            return;
+        }
+        const box = button.getBoundingClientRect();
+        const x = box.left + box.width / 2;
+        const y = box.top + box.height / 2;
+        const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+        const cover = document.createElement('div');
+        cover.className = 'theme-spread';
+        cover.setAttribute('aria-hidden', 'true');
+        cover.style.cssText = `left:${x}px;top:${y}px;background:${theme === 'dark' ? '#0b1430' : '#eaf1ff'}`;
+        document.body.append(cover);
+        cover.animate({ transform: ['scale(0)', `scale(${radius / 100 + 0.1})`] }, { duration: 320, easing: 'cubic-bezier(0.5, 0, 0.3, 1)', fill: 'forwards' })
+            .finished.catch(() => {}).then(() => {
+                // Bấm tiếp trong lúc đang loang: lượt mới đã gỡ lớp này và sẽ tự áp dụng màu của nó.
+                if (!cover.isConnected) return;
+                applyTheme(theme);
+                cover.animate({ opacity: [1, 0] }, { duration: 260, easing: 'ease-out', fill: 'forwards' })
+                    .finished.catch(() => {}).then(() => cover.remove());
+            });
+    }
+
     // Thực hiện ngay trong head; không đợi API hoặc DOMContentLoaded để chọn đúng nền ban đầu.
     applyTheme(preferredTheme());
 
@@ -53,7 +82,7 @@
             button.dataset.themeBound = 'true';
             button.addEventListener('click', () => {
             preference = root.dataset.theme === 'dark' ? 'light' : 'dark';
-            applyTheme(preference);
+            spreadTheme(button, preference);
             try {
                 window.localStorage.setItem(THEME_KEY, preference);
             } catch {
