@@ -4,6 +4,8 @@ server:
   port: ${PORT:8090}
 
 app:
+  catalog-cache:
+    enabled: true
   demo:
     seed-catalog: true
   orders:

@@ -1,5 +1,6 @@
 package com.stockflow.warehouse.api;
 
+import com.stockflow.common.cache.PublicCatalogCache;
 import com.stockflow.warehouse.dto.WarehouseOrderOptionResponse;
 import com.stockflow.warehouse.service.StorefrontMapService;
 import com.stockflow.warehouse.service.WarehouseService;
@@ -19,11 +20,13 @@ public class StorefrontController {
 
     private final WarehouseService warehouses;
     private final StorefrontMapService locations;
+    private final PublicCatalogCache cache;
 
     /** Tái sử dụng danh sách kho ACTIVE hiện có, không tạo danh sách chi nhánh hoặc ID giả ở frontend. */
-    public StorefrontController(WarehouseService warehouses, StorefrontMapService locations) {
+    public StorefrontController(WarehouseService warehouses, StorefrontMapService locations, PublicCatalogCache cache) {
         this.warehouses = warehouses;
         this.locations = locations;
+        this.cache = cache;
     }
 
     /**
@@ -33,6 +36,10 @@ public class StorefrontController {
     @GetMapping("/branches")
     @Operation(summary = "Xem mã và tên chi nhánh đang phục vụ mua sắm")
     public List<WarehouseOrderOptionResponse> branches() {
+        return cache.get("branches", this::loadBranches);
+    }
+
+    private List<WarehouseOrderOptionResponse> loadBranches() {
         Map<Long, String> publicNames = locations.publicNamesByWarehouse();
         return warehouses.orderOptions().stream()
                 .map(branch -> new WarehouseOrderOptionResponse(branch.id(), branch.code(),

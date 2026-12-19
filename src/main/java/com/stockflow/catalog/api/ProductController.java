@@ -5,12 +5,16 @@ import com.stockflow.catalog.dto.CreateProductRequest;
 import com.stockflow.catalog.dto.ProductResponse;
 import com.stockflow.catalog.dto.UpdateProductRequest;
 import com.stockflow.catalog.service.ProductService;
+import com.stockflow.common.cache.PublicCatalogCache;
 import com.stockflow.common.dto.PageResponse;
 import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.math.BigDecimal;
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.Supplier;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -35,12 +39,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class ProductController {
 
     private final ProductService productService;
+    private final PublicCatalogCache cache;
 
     /**
      * Inject service để controller giữ phần HTTP contract và phân quyền role.
      */
-    public ProductController(ProductService productService) {
+    public ProductController(ProductService productService, PublicCatalogCache cache) {
         this.productService = productService;
+        this.cache = cache;
     }
 
     /**
@@ -60,8 +66,12 @@ public class ProductController {
             @RequestParam(required = false) String specificationName,
             @RequestParam(required = false) String specificationValue,
             @ParameterObject @PageableDefault(size = 20) Pageable pageable) {
-        return PageResponse.from(productService.listProducts(
+        Supplier<PageResponse<ProductResponse>> load = () -> PageResponse.from(productService.listProducts(
                 categoryId, status, q, minPrice, maxPrice, brandId, grouped, pageable, specificationName, specificationValue));
+        // Chữ gõ tự do và trang rất lớn không vào cache để không đẩy các trang hay xem ra ngoài.
+        boolean freeText = (q != null && !q.isBlank()) || specificationName != null || specificationValue != null;
+        if (freeText || pageable.getPageSize() > 100) return load.get();
+        return cache.get(Arrays.asList("products", categoryId, status, minPrice, maxPrice, brandId, grouped, pageable), load);
     }
 
     /**
@@ -70,7 +80,7 @@ public class ProductController {
     @GetMapping("/{id}")
     @Operation(summary = "Get product details")
     public ProductResponse getProduct(@PathVariable Long id) {
-        return productService.getProduct(id);
+        return cache.get(List.of("product", id), () -> productService.getProduct(id));
     }
 
     /**

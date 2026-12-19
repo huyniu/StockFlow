@@ -5,6 +5,7 @@ import com.stockflow.catalog.dto.CreateCategoryRequest;
 import com.stockflow.catalog.dto.UpdateCategoryRequest;
 import com.stockflow.catalog.service.CategoryService;
 import jakarta.validation.Valid;
+import com.stockflow.common.cache.PublicCatalogCache;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -31,12 +32,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class CategoryController {
 
     private final CategoryService categoryService;
+    private final PublicCatalogCache cache;
 
     /**
      * Inject service để controller chỉ chịu trách nhiệm HTTP contract và phân quyền.
      */
-    public CategoryController(CategoryService categoryService) {
+    public CategoryController(CategoryService categoryService, PublicCatalogCache cache) {
         this.categoryService = categoryService;
+        this.cache = cache;
     }
 
     /**
@@ -45,7 +48,8 @@ public class CategoryController {
     @GetMapping
     @Operation(summary = "List catalog categories")
     public List<CategoryResponse> listCategories(@RequestParam(required = false) String q) {
-        return categoryService.searchCategories(q);
+        if (q != null && !q.isBlank()) return categoryService.searchCategories(q);
+        return cache.get("categories", categoryService::listCategories);
     }
 
     /**

@@ -17,6 +17,12 @@ server:
   forward-headers-strategy: none
 
 spring:
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          # Trình duyệt được giữ file giao diện nhưng luôn hỏi lại; chưa đổi thì nhận 304, deploy mới có hiệu lực ngay.
+          no-cache: true
   servlet:
     multipart:
       max-file-size: 2MB
@@ -34,6 +40,8 @@ spring:
     open-in-view: false
     properties:
       hibernate:
+        # Quan hệ lazy được đọc theo lô; không có dòng này mỗi màu/SKU trên một trang là một lượt đi về database.
+        default_batch_fetch_size: 100
         jdbc:
           time_zone: UTC
   flyway:
@@ -41,6 +49,10 @@ spring:
     locations: classpath:db/migration
 
 app:
+  # Nhớ tạm catalog công khai; ADMIN lưu thay đổi là xóa ngay, quá fresh-ms thì làm mới ở nền.
+  catalog-cache:
+    enabled: ${CATALOG_CACHE_ENABLED:true}
+    fresh-ms: ${CATALOG_CACHE_FRESH_MS:60000}
   operator-recovery:
     enabled: ${OPERATOR_RECOVERY_ENABLED:false}
   # Render Free tắt server sau 15 phút không có request; tự gọi URL công khai của chính mình để giữ server chạy.

@@ -31,6 +31,50 @@
         <link rel="stylesheet" href="/assets/ui-polish.css" />
         <script src="/assets/password-reset.js" defer></script>
         <script src="/assets/shipment-ui.js" defer></script>
+        <!-- Gọi dữ liệu trang chủ ngay, không đợi tải xong JavaScript; hàm api() trong core.js nhận lại kết quả một lần. -->
+        <script>
+            (() => {
+                if (document.documentElement.dataset.authRoute) return;
+                const early = (window.stockflowEarlyData = new Map());
+                const paths = ['/categories', '/brands', '/storefront/branches', '/storefront/bestsellers?limit=4'];
+                const product = location.pathname.match(/^\/san-pham\/(\d+)$/);
+                if (product) paths.push('/products/' + product[1]);
+                else if (!location.search && !location.hash.startsWith('#portal'))
+                    paths.push('/products?page=0&size=8&sort=id%2Casc&status=ACTIVE&grouped=true');
+                paths.forEach((path) => {
+                    const response = fetch('/api/v1' + path, { headers: { Accept: 'application/json' }, credentials: 'omit' });
+                    response.catch(() => {});
+                    early.set('/api/v1' + path, { response, at: Date.now() });
+                });
+            })();
+        </script>
+        <!-- Khai báo trước mọi module và mảnh giao diện để tải song song một lượt thay vì nối đuôi nhau. -->
+        <link rel="modulepreload" href="/assets/ai-chat.js" />
+        <link rel="modulepreload" href="/assets/login-artwork.js" />
+        <link rel="modulepreload" href="/assets/modules/account-services.js" />
+        <link rel="modulepreload" href="/assets/modules/admin.js" />
+        <link rel="modulepreload" href="/assets/modules/after-sales.js" />
+        <link rel="modulepreload" href="/assets/modules/auth-profile.js" />
+        <link rel="modulepreload" href="/assets/modules/cart-checkout.js" />
+        <link rel="modulepreload" href="/assets/modules/catalog-navigation.js" />
+        <link rel="modulepreload" href="/assets/modules/compact-header.js" />
+        <link rel="modulepreload" href="/assets/modules/context.js" />
+        <link rel="modulepreload" href="/assets/modules/core.js" />
+        <link rel="modulepreload" href="/assets/modules/fragments.js" />
+        <link rel="modulepreload" href="/assets/modules/navigation-events.js" />
+        <link rel="modulepreload" href="/assets/modules/orders-fulfillment.js" />
+        <link rel="modulepreload" href="/assets/modules/product-carousel.js" />
+        <link rel="modulepreload" href="/assets/modules/product-detail.js" />
+        <link rel="modulepreload" href="/assets/modules/product-image-viewer.js" />
+        <link rel="modulepreload" href="/assets/modules/recently-viewed.js" />
+        <link rel="modulepreload" href="/assets/modules/store-map.js" />
+        <link rel="preload" href="/assets/fragments/chrome.html" as="fetch" crossorigin="anonymous" />
+        <link rel="preload" href="/assets/fragments/auth-page.html" as="fetch" crossorigin="anonymous" />
+        <link rel="preload" href="/assets/fragments/icons.html" as="fetch" crossorigin="anonymous" />
+        <link rel="preload" href="/assets/fragments/storefront.html" as="fetch" crossorigin="anonymous" />
+        <link rel="preload" href="/assets/fragments/dashboard.html" as="fetch" crossorigin="anonymous" />
+        <link rel="preload" href="/assets/fragments/dialogs.html" as="fetch" crossorigin="anonymous" />
+        <link rel="preload" href="/assets/fragments/aftercare.html" as="fetch" crossorigin="anonymous" />
         <script src="/app.js" type="module"></script>
         <link rel="stylesheet" href="/assets/ai-chat.css" />
     </head>

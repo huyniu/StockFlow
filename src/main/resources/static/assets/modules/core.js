@@ -235,6 +235,20 @@ async function refreshOrdersQuietly() {
     }
 }
 
+/** Nhận kết quả index.html đã gọi sẵn, mỗi đường dẫn một lần và chỉ trong lúc mở trang; trả null thì gọi lại bình thường. */
+function takeEarlyResponse(url, signal) {
+    const early = window.stockflowEarlyData;
+    const key = url.pathname + url.search;
+    const entry = early?.get(key);
+    if (!entry) return null;
+    early.delete(key);
+    if (Date.now() - entry.at > 15000) return null;
+    return new Promise((resolve, reject) => {
+        signal.addEventListener('abort', () => reject(new DOMException('Đã hủy.', 'AbortError')), { once: true });
+        entry.response.then((response) => resolve(response.ok ? response : null), () => resolve(null));
+    });
+}
+
 async function api(path, { method = 'GET', body, query, anonymous = false, channel, idempotencyKey } = {}) {
     const epoch = __stockflowApp.state.epoch;
     const controller = new AbortController();
@@ -254,7 +268,8 @@ async function api(path, { method = 'GET', body, query, anonymous = false, chann
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     try {
         // Gửi request HTTP bằng hàm fetch() chuẩn REST
-        const response = await fetch(url, {
+        const early = method === 'GET' && anonymous ? takeEarlyResponse(url, controller.signal) : null;
+        const response = (early && await early) || await fetch(url, {
             method, // GET, POST, PUT, DELETE..
             headers,
             signal: controller.signal,

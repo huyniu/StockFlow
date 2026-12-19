@@ -32,3 +32,6 @@ vnpay:
 
 # Không tự ping khi test, kể cả khi máy chạy test có biến RENDER_EXTERNAL_URL.
 app.keep-alive.base-url: ""
+
+# Test ghi thẳng vào database rồi đọc lại; test riêng của cache tự bật.
+app.catalog-cache.enabled: false

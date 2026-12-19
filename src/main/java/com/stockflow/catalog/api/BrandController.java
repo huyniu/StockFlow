@@ -4,10 +4,12 @@ import com.stockflow.catalog.dto.BrandResponse;
 import com.stockflow.catalog.dto.CreateBrandRequest;
 import com.stockflow.catalog.dto.UpdateBrandLogoRequest;
 import com.stockflow.catalog.service.BrandService;
+import com.stockflow.common.cache.PublicCatalogCache;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.util.Arrays;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -28,17 +30,19 @@ import org.springframework.web.bind.annotation.RestController;
 public class BrandController {
 
     private final BrandService service;
+    private final PublicCatalogCache cache;
 
     /** Nhận service; controller giữ HTTP contract và quy tắc phân quyền. */
-    public BrandController(BrandService service) {
+    public BrandController(BrandService service, PublicCatalogCache cache) {
         this.service = service;
+        this.cache = cache;
     }
 
     /** Công khai danh sách hãng, có thể giới hạn theo danh mục đang xem. */
     @GetMapping
     @Operation(summary = "Xem thương hiệu của cửa hàng hoặc một danh mục")
     public List<BrandResponse> listBrands(@RequestParam(required = false) Long categoryId) {
-        return service.listBrands(categoryId);
+        return cache.get(Arrays.asList("brands", categoryId), () -> service.listBrands(categoryId));
     }
 
     /** Chỉ ADMIN được tạo hãng; staff, manager và customer bị chặn 403. */

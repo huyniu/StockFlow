@@ -2,6 +2,7 @@ package com.stockflow.catalog.api;
 
 import com.stockflow.catalog.dto.ProductResponse;
 import com.stockflow.catalog.service.StorefrontDiscoveryService;
+import com.stockflow.common.cache.PublicCatalogCache;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
@@ -17,16 +18,18 @@ import org.springframework.web.bind.annotation.RestController;
 public class StorefrontDiscoveryController {
 
     private final StorefrontDiscoveryService discovery;
+    private final PublicCatalogCache cache;
 
     /** Nhận dịch vụ bán chạy, không nhận vai trò từ query hoặc frontend. */
-    public StorefrontDiscoveryController(StorefrontDiscoveryService discovery) {
+    public StorefrontDiscoveryController(StorefrontDiscoveryService discovery, PublicCatalogCache cache) {
         this.discovery = discovery;
+        this.cache = cache;
     }
 
     /** Bán chạy theo số lượng của các đơn đã trả tiền, gộp phiên bản/màu về một thẻ model. */
     @GetMapping("/bestsellers")
     @Operation(summary = "Xem model bán chạy từ đơn đã thanh toán, không lộ số tồn hoặc doanh thu")
     public List<ProductResponse> bestsellers(@RequestParam(defaultValue = "8") int limit) {
-        return discovery.bestsellers(limit);
+        return cache.get(List.of("bestsellers", limit), () -> discovery.bestsellers(limit));
     }
 }
