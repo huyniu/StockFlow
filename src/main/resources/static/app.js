@@ -9,6 +9,7 @@ import { initializeProductImageViewer } from '/assets/modules/product-image-view
 import { initializeAiChat } from '/assets/ai-chat.js';
 import { initializeStoreMap } from '/assets/modules/store-map.js';
 import { initializeStage } from '/assets/modules/stage.js';
+import { initializeEffects } from '/assets/modules/effects.js';
 
 try {
     await loadFragments();
@@ -34,6 +35,7 @@ try {
     initializeAiChat();
     initializeStoreMap();
     initializeStage();
+    initializeEffects();
     features.at(-1).initializeFeature();
 } catch (error) {
     const status = document.querySelector('#boot-status') || document.body.appendChild(document.createElement('p'));

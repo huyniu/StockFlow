@@ -8298,16 +8298,25 @@ body #storefront-view .product-card .product-price {
     outline-offset: 3px;
 }
 
-.spot-photo {
+.spot-figure {
     position: absolute;
-    width: auto;
-    max-width: none;
+    aspect-ratio: var(--ratio);
+}
+.spot-float {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+.spot-photo {
+    display: block;
+    width: 100%;
+    height: 100%;
     user-select: none;
 }
-.spot[data-spot='iphone'] .spot-photo { top: 8%; right: -2%; height: 152%; rotate: -7deg; }
-.spot[data-spot='laptop'] .spot-photo { top: 5%; right: -6%; height: 104%; }
-.spot[data-spot='headphones'] .spot-photo { top: 7%; right: 5%; height: 122%; rotate: 8deg; }
-.spot[data-spot='watch'] .spot-photo { top: 7%; right: 3%; height: 116%; rotate: 6deg; }
+.spot[data-spot='iphone'] .spot-figure { top: 8%; right: -2%; height: 152%; rotate: -7deg; }
+.spot[data-spot='laptop'] .spot-figure { top: 5%; right: -6%; height: 104%; }
+.spot[data-spot='headphones'] .spot-figure { top: 7%; right: 5%; height: 122%; rotate: 8deg; }
+.spot[data-spot='watch'] .spot-figure { top: 7%; right: 3%; height: 116%; rotate: 6deg; }
 
 /* Mục lục nằm trên dải tối để chữ luôn rõ dù ảnh phía sau sáng màu. */
 .spot-nav {
@@ -8356,33 +8365,6 @@ body #storefront-view .product-card .product-price {
     outline-offset: 2px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .spot:first-child .spot-photo {
-        animation: spot-enter 1s cubic-bezier(0.16, 0.9, 0.24, 1) backwards;
-    }
-    /* Ảnh trôi nhanh hơn chữ khi vuốt. Trình duyệt chưa hỗ trợ chỉ đơn giản là trượt ngang. */
-    @supports (animation-timeline: view()) {
-        .spot {
-            view-timeline: --spot inline;
-        }
-        .spot-photo {
-            animation: spot-drift linear both;
-            animation-timeline: --spot;
-        }
-        .spot:first-child .spot-photo {
-            animation: spot-enter 1s cubic-bezier(0.16, 0.9, 0.24, 1) backwards, spot-drift linear both;
-            animation-timeline: auto, --spot;
-        }
-    }
-}
-@keyframes spot-enter {
-    from { transform: translateX(14%) scale(1.08); }
-}
-@keyframes spot-drift {
-    from { translate: 26% 0; }
-    to { translate: -26% 0; }
-}
-
 @media (max-width: 1000px) {
     /* Đầu trang đứng trước dải danh mục ngang trên màn hình nhỏ. */
     #storefront-view .shop-hero {
@@ -8395,10 +8377,10 @@ body #storefront-view .product-card .product-price {
     .spot-nav {
         padding-inline: 32px;
     }
-    .spot[data-spot='iphone'] .spot-photo { right: -26%; }
-    .spot[data-spot='laptop'] .spot-photo { top: 9%; right: -9%; height: 88%; }
-    .spot[data-spot='headphones'] .spot-photo { right: 2%; }
-    .spot[data-spot='watch'] .spot-photo { right: -8%; }
+    .spot[data-spot='iphone'] .spot-figure { right: -26%; }
+    .spot[data-spot='laptop'] .spot-figure { top: 9%; right: -9%; height: 88%; }
+    .spot[data-spot='headphones'] .spot-figure { right: 2%; }
+    .spot[data-spot='watch'] .spot-figure { right: -8%; }
 }
 @media (max-width: 760px) {
     /* Tràn hết bề ngang và nối liền header thành một mặt phẳng. */
@@ -8430,15 +8412,264 @@ body #storefront-view .product-card .product-price {
     #storefront-view .spot-actions .spot-open {
         padding: 0 18px;
     }
-    .spot[data-spot] .spot-photo { height: auto; }
-    .spot[data-spot='iphone'] .spot-photo { top: 41%; right: -26%; width: 112%; rotate: -9deg; }
-    .spot[data-spot='laptop'] .spot-photo { top: 43%; right: -20%; width: 116%; }
-    .spot[data-spot='headphones'] .spot-photo { top: 40%; right: -4%; width: 82%; }
-    .spot[data-spot='watch'] .spot-photo { top: 40%; right: -9%; width: 88%; }
+    .spot[data-spot] .spot-figure { height: auto; }
+    .spot[data-spot='iphone'] .spot-figure { top: 41%; right: -26%; width: 112%; rotate: -9deg; }
+    .spot[data-spot='laptop'] .spot-figure { top: 43%; right: -20%; width: 116%; }
+    .spot[data-spot='headphones'] .spot-figure { top: 40%; right: -4%; width: 82%; }
+    .spot[data-spot='watch'] .spot-figure { top: 40%; right: -9%; width: 88%; }
     .spot-nav {
         padding: 40px 18px 10px;
     }
     #storefront-view .spot-nav button {
         flex: 1 1 0;
+    }
+}
+/* Hiệu ứng toàn cửa hàng. Chuyển động lặp chỉ đổi transform và opacity để không phải vẽ lại khi cuộn. */
+
+/* ---------- Đầu trang: ánh sáng sau máy ---------- */
+.spot-light {
+    position: absolute;
+    top: 56%;
+    left: 74%;
+    width: 0;
+    height: 0;
+}
+/* Vòng sáng lan ra từ phía sau máy. */
+.spot-light i {
+    position: absolute;
+    inset: -330px;
+    border: 1.5px solid rgb(255 255 255 / 45%);
+    border-radius: 50%;
+    opacity: 0;
+}
+/* Bụi sáng bay lên: một lớp duy nhất lặp lại theo ô 180px. */
+.spot-light b {
+    position: absolute;
+    inset: -420px;
+    background:
+        radial-gradient(circle at 22px 30px, rgb(255 255 255 / 85%) 0 1.2px, transparent 2px),
+        radial-gradient(circle at 118px 64px, rgb(255 255 255 / 60%) 0 1.6px, transparent 2.6px),
+        radial-gradient(circle at 66px 128px, rgb(255 255 255 / 75%) 0 1px, transparent 1.8px),
+        radial-gradient(circle at 156px 160px, rgb(255 255 255 / 50%) 0 1.4px, transparent 2.2px);
+    background-size: 180px 180px;
+    opacity: 0.5;
+}
+/* Vệt sáng chỉ chạy trong hình dáng của máy. */
+.spot-glint {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    -webkit-mask: var(--photo) center / 100% 100% no-repeat;
+    mask: var(--photo) center / 100% 100% no-repeat;
+}
+.spot-glint::before {
+    content: '';
+    position: absolute;
+    inset: -20% auto -20% 0;
+    width: 46%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 62%), transparent);
+    transform: translateX(-160%) skewX(-18deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .spot:first-child .spot-figure {
+        animation: spot-arrive 1.3s cubic-bezier(0.16, 0.9, 0.24, 1) backwards;
+    }
+    .spot:first-child :is(h2, p, .spot-actions) {
+        animation: spot-write 0.9s cubic-bezier(0.16, 0.9, 0.24, 1) backwards;
+    }
+    .spot:first-child p {
+        animation-delay: 0.14s;
+    }
+    .spot:first-child .spot-actions {
+        animation-delay: 0.26s;
+    }
+    .spot.is-live .spot-float {
+        animation: spot-float 5.5s ease-in-out infinite alternate;
+    }
+    .spot.is-live .spot-glint::before {
+        animation: spot-glint 5.5s 0.5s ease-in-out infinite;
+    }
+    .spot.is-live .spot-light i {
+        animation: spot-ring 5s linear infinite;
+    }
+    .spot.is-live .spot-light i:nth-child(2) {
+        animation-delay: -2.5s;
+    }
+    .spot.is-live .spot-light b {
+        animation: spot-dust 16s linear infinite;
+    }
+    .shop-hero.is-away :is(.spot-float, .spot-light i, .spot-light b),
+    .shop-hero.is-away .spot-glint::before {
+        animation-play-state: paused;
+    }
+    .shop-hero.is-auto .spot-nav button[aria-current='true']::before {
+        background: linear-gradient(#fff, #fff) 0 / 100% 100% no-repeat rgb(255 255 255 / 28%);
+        animation: spot-progress 6s linear;
+    }
+    .shop-hero.is-auto:is(.is-away, :hover) .spot-nav button::before {
+        animation-play-state: paused;
+    }
+
+    /* Vuốt tới đâu chữ và máy chạy tới đó: máy lao từ xa lại, mỗi dòng chữ trôi một tốc độ. */
+    @supports (animation-timeline: view()) {
+        .spot {
+            view-timeline: --spot inline;
+        }
+        .spot-figure {
+            animation: spot-pass linear both;
+            animation-timeline: --spot;
+        }
+        .spot:first-child .spot-figure {
+            animation: spot-arrive 1.3s cubic-bezier(0.16, 0.9, 0.24, 1) backwards, spot-pass linear both;
+            animation-timeline: auto, --spot;
+        }
+        .spot-copy > * {
+            --drift: 26%;
+            animation: spot-text linear both;
+            animation-timeline: --spot;
+        }
+        .spot-copy > p {
+            --drift: 55%;
+        }
+        .spot-copy > .spot-actions {
+            --drift: 85%;
+        }
+        .spot:first-child .spot-copy > * {
+            animation: spot-write 0.9s cubic-bezier(0.16, 0.9, 0.24, 1) backwards, spot-text linear both;
+            animation-timeline: auto, --spot;
+        }
+        .spot:first-child .spot-copy > p {
+            animation-delay: 0.14s, 0s;
+        }
+        .spot:first-child .spot-copy > .spot-actions {
+            animation-delay: 0.26s, 0s;
+        }
+        /* Cuộn xuống: đầu trang lùi lại phía sau phần nội dung đang lên. */
+        .spot-track {
+            animation: hero-recede linear both;
+            animation-timeline: scroll(root);
+            animation-range: 0 620px;
+        }
+        /* Thẻ sản phẩm nhô lên khi vào màn hình; dùng translate và scale riêng nên không đụng hiệu ứng rê chuột. */
+        #storefront-view .product-card {
+            animation: card-rise linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 70%;
+        }
+    }
+}
+@keyframes spot-arrive {
+    from { transform: translateX(34%) scale(1.3) rotate(9deg); }
+}
+@keyframes spot-write {
+    from { transform: translateY(34px); clip-path: inset(0 0 100%); }
+    to { transform: none; clip-path: inset(-12% -12% -12%); }
+}
+@keyframes spot-float {
+    from { transform: translateY(1.2%) rotate(-0.7deg); }
+    to { transform: translateY(-1.8%) rotate(1deg); }
+}
+@keyframes spot-glint {
+    0% { transform: translateX(-160%) skewX(-18deg); }
+    34%, 100% { transform: translateX(330%) skewX(-18deg); }
+}
+@keyframes spot-ring {
+    0% { transform: scale(0.32); opacity: 0; }
+    22% { opacity: 0.75; }
+    100% { transform: scale(1.1); opacity: 0; }
+}
+@keyframes spot-dust {
+    to { transform: translateY(-180px); }
+}
+@keyframes spot-progress {
+    from { background-size: 0 100%; }
+}
+@keyframes spot-pass {
+    from { translate: 46% 6%; scale: 0.68; }
+    50% { translate: 0 0; scale: 1; }
+    to { translate: -34% 4%; scale: 1.22; }
+}
+@keyframes spot-text {
+    from { translate: var(--drift) 0; opacity: 0; }
+    50% { translate: 0 0; opacity: 1; }
+    to { translate: calc(var(--drift) * -1) 0; opacity: 0; }
+}
+@keyframes hero-recede {
+    to { transform: translateY(17%) scale(0.93); opacity: 0.25; }
+}
+@keyframes card-rise {
+    from { translate: 0 46px; scale: 0.93; }
+}
+
+/* ---------- Mở sản phẩm: ảnh trên thẻ phóng thành ảnh chi tiết ---------- */
+::view-transition {
+    pointer-events: none;
+}
+::view-transition-group(product-photo) {
+    animation-duration: 0.42s;
+    animation-timing-function: cubic-bezier(0.3, 0.1, 0.1, 1);
+}
+::view-transition-old(product-photo),
+::view-transition-new(product-photo) {
+    height: 100%;
+    object-fit: contain;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 0.24s;
+}
+
+/* ---------- Thêm vào giỏ ---------- */
+.cart-flight {
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+}
+.cart-flight img {
+    width: 100%;
+    height: 100%;
+    border-radius: 22px;
+    background: #fff;
+    object-fit: contain;
+    box-shadow: 0 16px 34px rgb(7 11 24 / 34%);
+}
+
+/* ---------- Phản hồi khi rê chuột và chạm ---------- */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .spot-photo,
+    .spot-glint {
+        transform: translate(calc(var(--look-x, 0) * -26px), calc(var(--look-y, 0) * -18px));
+        transition: transform 0.35s ease-out;
+    }
+    .spot-light {
+        transform: translate(calc(var(--look-x, 0) * 44px), calc(var(--look-y, 0) * 30px));
+        transition: transform 0.5s ease-out;
+    }
+    body #storefront-view .product-card:hover {
+        transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(-4px);
+    }
+    body #storefront-view .product-card::after {
+        content: '';
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        border-radius: inherit;
+        background: radial-gradient(260px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(96 165 250 / 20%), transparent 70%);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+    }
+    body #storefront-view .product-card:hover::after {
+        opacity: 1;
+    }
+}
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+    body #storefront-view .product-card {
+        transition: transform 0.2s ease;
+    }
+    body #storefront-view .product-card:has(.product-card-link:active) {
+        transform: scale(0.965);
     }
 }

@@ -1,3 +1,4 @@
+import { flyToCart } from '/assets/modules/effects.js';
 import { app as __stockflowApp, registerFeature } from './context.js';
 
 let checkoutShippingQuote, shippingLocationVersion, shippingFeeVersion;
@@ -126,6 +127,7 @@ function addCart(id, quantity = 1) {
         __stockflowApp.saveCart();
         __stockflowApp.renderCart();
         __stockflowApp.bounceCart();
+        flyToCart(id);
         __stockflowApp.notify('success', 'Đã thêm ' + product.name + ' vào giỏ hàng.', '', '', { banner: false });
     }
 

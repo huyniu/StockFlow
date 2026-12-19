@@ -1,3 +1,4 @@
+import { morphFinished } from '/assets/modules/effects.js';
 import { app as __stockflowApp, registerFeature } from './context.js';
 import { rememberProduct } from './recently-viewed.js';
 
@@ -414,16 +415,38 @@ async function loadShopProductDetail() {
         __stockflowApp.observeMobilePurchase();
         __stockflowApp.$('#product-breadcrumb-category').textContent = 'Sản phẩm';
         __stockflowApp.$('#product-breadcrumb-name').textContent = 'Chi tiết sản phẩm';
-        body.innerHTML = `<div class="product-detail-skeleton" aria-hidden="true">
-            <div class="skeleton skeleton-detail-image"></div>
-            <div class="skeleton-detail-copy">
+        const copy = `<div class="skeleton-detail-copy">
                 <span class="skeleton skeleton-line"></span>
                 <span class="skeleton skeleton-line short"></span>
                 <span class="skeleton skeleton-detail-price"></span>
                 <span class="skeleton skeleton-detail-options"></span>
                 <span class="skeleton skeleton-detail-options"></span>
-            </div>
-        </div><span class="sr-only" role="status">Đang tải thông tin sản phẩm…</span>`;
+            </div>`;
+        // Sản phẩm đã có trong danh sách: hiện ngay tên và ảnh đúng chỗ của trang thật, chỉ phần giá và kho còn chờ.
+        const known = __stockflowApp.state.products.get(id);
+        if (known) __stockflowApp.renderProductBreadcrumb(known);
+        body.innerHTML = (known
+            ? `<div aria-hidden="true" inert>
+                <header class="product-detail-heading">
+                    <h1>${__stockflowApp.escapeHtml(known.name)}</h1>
+                    <div class="wishlist-detail-action">${__stockflowApp.wishlistButton(known.id, known.name)}<span>Lưu sản phẩm yêu thích</span></div>
+                    <div class="product-detail-meta">
+                        ${known.brand_name ? '<span>Thương hiệu <strong>' + __stockflowApp.escapeHtml(known.brand_name) + '</strong></span>' : ''}
+                        <span class="shop-product-sku">Mã sản phẩm <span class="mono">${__stockflowApp.escapeHtml(known.sku)}</span></span>
+                        <button type="button">Thông số kỹ thuật</button>
+                    </div>
+                </header>
+                <div class="shop-product-layout">
+                    <div class="product-card-img-wrap shop-product-image skeleton-detail-image">
+                        <img class="product-card-img" src="${__stockflowApp.escapeHtml(__stockflowApp.productImage(known).src)}" alt="" />
+                    </div>
+                    ${copy}
+                </div>
+            </div>`
+            : `<div class="product-detail-skeleton" aria-hidden="true">
+                <div class="skeleton skeleton-detail-image"></div>
+                ${copy}
+            </div>`) + '<span class="sr-only" role="status">Đang tải thông tin sản phẩm…</span>';
         try {
             if (!Number.isSafeInteger(id) || id < 1) {
                 throw new Error('Đường dẫn sản phẩm không hợp lệ. Vui lòng chọn lại từ cửa hàng.');
@@ -436,6 +459,7 @@ async function loadShopProductDetail() {
                     channel: 'shop-product-detail',
                 });
             }
+            await morphFinished();
             if (!__stockflowApp.isCurrentProductPage(id)) return;
             __stockflowApp.renderShopProductDetail(product, selectedId);
             rememberProduct(product);

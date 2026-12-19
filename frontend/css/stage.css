@@ -93,16 +93,25 @@
     outline-offset: 3px;
 }
 
-.spot-photo {
+.spot-figure {
     position: absolute;
-    width: auto;
-    max-width: none;
+    aspect-ratio: var(--ratio);
+}
+.spot-float {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+.spot-photo {
+    display: block;
+    width: 100%;
+    height: 100%;
     user-select: none;
 }
-.spot[data-spot='iphone'] .spot-photo { top: 8%; right: -2%; height: 152%; rotate: -7deg; }
-.spot[data-spot='laptop'] .spot-photo { top: 5%; right: -6%; height: 104%; }
-.spot[data-spot='headphones'] .spot-photo { top: 7%; right: 5%; height: 122%; rotate: 8deg; }
-.spot[data-spot='watch'] .spot-photo { top: 7%; right: 3%; height: 116%; rotate: 6deg; }
+.spot[data-spot='iphone'] .spot-figure { top: 8%; right: -2%; height: 152%; rotate: -7deg; }
+.spot[data-spot='laptop'] .spot-figure { top: 5%; right: -6%; height: 104%; }
+.spot[data-spot='headphones'] .spot-figure { top: 7%; right: 5%; height: 122%; rotate: 8deg; }
+.spot[data-spot='watch'] .spot-figure { top: 7%; right: 3%; height: 116%; rotate: 6deg; }
 
 /* Mục lục nằm trên dải tối để chữ luôn rõ dù ảnh phía sau sáng màu. */
 .spot-nav {
@@ -151,33 +160,6 @@
     outline-offset: 2px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .spot:first-child .spot-photo {
-        animation: spot-enter 1s cubic-bezier(0.16, 0.9, 0.24, 1) backwards;
-    }
-    /* Ảnh trôi nhanh hơn chữ khi vuốt. Trình duyệt chưa hỗ trợ chỉ đơn giản là trượt ngang. */
-    @supports (animation-timeline: view()) {
-        .spot {
-            view-timeline: --spot inline;
-        }
-        .spot-photo {
-            animation: spot-drift linear both;
-            animation-timeline: --spot;
-        }
-        .spot:first-child .spot-photo {
-            animation: spot-enter 1s cubic-bezier(0.16, 0.9, 0.24, 1) backwards, spot-drift linear both;
-            animation-timeline: auto, --spot;
-        }
-    }
-}
-@keyframes spot-enter {
-    from { transform: translateX(14%) scale(1.08); }
-}
-@keyframes spot-drift {
-    from { translate: 26% 0; }
-    to { translate: -26% 0; }
-}
-
 @media (max-width: 1000px) {
     /* Đầu trang đứng trước dải danh mục ngang trên màn hình nhỏ. */
     #storefront-view .shop-hero {
@@ -190,10 +172,10 @@
     .spot-nav {
         padding-inline: 32px;
     }
-    .spot[data-spot='iphone'] .spot-photo { right: -26%; }
-    .spot[data-spot='laptop'] .spot-photo { top: 9%; right: -9%; height: 88%; }
-    .spot[data-spot='headphones'] .spot-photo { right: 2%; }
-    .spot[data-spot='watch'] .spot-photo { right: -8%; }
+    .spot[data-spot='iphone'] .spot-figure { right: -26%; }
+    .spot[data-spot='laptop'] .spot-figure { top: 9%; right: -9%; height: 88%; }
+    .spot[data-spot='headphones'] .spot-figure { right: 2%; }
+    .spot[data-spot='watch'] .spot-figure { right: -8%; }
 }
 @media (max-width: 760px) {
     /* Tràn hết bề ngang và nối liền header thành một mặt phẳng. */
@@ -225,11 +207,11 @@
     #storefront-view .spot-actions .spot-open {
         padding: 0 18px;
     }
-    .spot[data-spot] .spot-photo { height: auto; }
-    .spot[data-spot='iphone'] .spot-photo { top: 41%; right: -26%; width: 112%; rotate: -9deg; }
-    .spot[data-spot='laptop'] .spot-photo { top: 43%; right: -20%; width: 116%; }
-    .spot[data-spot='headphones'] .spot-photo { top: 40%; right: -4%; width: 82%; }
-    .spot[data-spot='watch'] .spot-photo { top: 40%; right: -9%; width: 88%; }
+    .spot[data-spot] .spot-figure { height: auto; }
+    .spot[data-spot='iphone'] .spot-figure { top: 41%; right: -26%; width: 112%; rotate: -9deg; }
+    .spot[data-spot='laptop'] .spot-figure { top: 43%; right: -20%; width: 116%; }
+    .spot[data-spot='headphones'] .spot-figure { top: 40%; right: -4%; width: 82%; }
+    .spot[data-spot='watch'] .spot-figure { top: 40%; right: -9%; width: 88%; }
     .spot-nav {
         padding: 40px 18px 10px;
     }

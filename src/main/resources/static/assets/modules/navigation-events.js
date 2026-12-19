@@ -1,3 +1,4 @@
+import { morphToProduct } from '/assets/modules/effects.js';
 import { app as __stockflowApp, registerFeature } from './context.js';
 
 let pendingVNPayReturn;
@@ -640,7 +641,8 @@ document.addEventListener('click', (event) => {
             __stockflowApp.closeSearchSuggestions();
             event.preventDefault();
             if (__stockflowApp.$('#wishlist-dialog').open) __stockflowApp.$('#wishlist-dialog').close();
-            __stockflowApp.execute(() => __stockflowApp.activateView('shop', 'product', { productId: productLink.dataset.productId }));
+            __stockflowApp.execute(() => morphToProduct(productLink,
+                () => __stockflowApp.activateView('shop', 'product', { productId: productLink.dataset.productId })));
             return;
         }
         const shopLink = event.target.closest('[data-shop-link]');
