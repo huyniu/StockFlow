@@ -10,9 +10,27 @@
             content="StockFlow Tech — Điện thoại, laptop và phụ kiện công nghệ. Chọn chi nhánh, đặt hàng và theo dõi giao hàng."
         />
         <title>StockFlow Tech — Cửa hàng công nghệ & Cổng quản trị</title>
+        <script>if (['/login','/register'].includes(location.pathname)) document.documentElement.dataset.authRoute = 'true';</script>
+        <!-- Gọi dữ liệu trang chủ ngay, không đợi tải xong JavaScript; hàm api() trong core.js nhận lại kết quả một lần.
+             Phải đứng trước mọi thẻ CSS: trình duyệt hoãn script đứng sau CSS đang tải. -->
+        <script>
+            (() => {
+                if (document.documentElement.dataset.authRoute) return;
+                const early = (window.stockflowEarlyData = new Map());
+                const paths = ['/categories', '/brands', '/storefront/branches', '/storefront/bestsellers?limit=4'];
+                const product = location.pathname.match(/^\/san-pham\/(\d+)$/);
+                if (product) paths.push('/products/' + product[1]);
+                else if (!location.search && !location.hash.startsWith('#portal'))
+                    paths.push('/products?page=0&size=8&sort=id%2Casc&status=ACTIVE&grouped=true');
+                paths.forEach((path) => {
+                    const response = fetch('/api/v1' + path, { headers: { Accept: 'application/json' }, credentials: 'omit' });
+                    response.catch(() => {});
+                    early.set('/api/v1' + path, { response, at: Date.now() });
+                });
+            })();
+        </script>
         <!-- Nạp lựa chọn sáng/tối trước CSS để tránh chớp nền sáng khi đã chọn chế độ tối. -->
         <script src="/assets/theme.js"></script>
-        <script>if (['/login','/register'].includes(location.pathname)) document.documentElement.dataset.authRoute = 'true';</script>
         <!-- Font Inter hỗ trợ tiếng Việt; font hệ thống dự phòng giữ giao diện sử dụng được khi mất mạng. -->
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -31,23 +49,6 @@
         <link rel="stylesheet" href="/assets/ui-polish.css" />
         <script src="/assets/password-reset.js" defer></script>
         <script src="/assets/shipment-ui.js" defer></script>
-        <!-- Gọi dữ liệu trang chủ ngay, không đợi tải xong JavaScript; hàm api() trong core.js nhận lại kết quả một lần. -->
-        <script>
-            (() => {
-                if (document.documentElement.dataset.authRoute) return;
-                const early = (window.stockflowEarlyData = new Map());
-                const paths = ['/categories', '/brands', '/storefront/branches', '/storefront/bestsellers?limit=4'];
-                const product = location.pathname.match(/^\/san-pham\/(\d+)$/);
-                if (product) paths.push('/products/' + product[1]);
-                else if (!location.search && !location.hash.startsWith('#portal'))
-                    paths.push('/products?page=0&size=8&sort=id%2Casc&status=ACTIVE&grouped=true');
-                paths.forEach((path) => {
-                    const response = fetch('/api/v1' + path, { headers: { Accept: 'application/json' }, credentials: 'omit' });
-                    response.catch(() => {});
-                    early.set('/api/v1' + path, { response, at: Date.now() });
-                });
-            })();
-        </script>
         <!-- Khai báo trước mọi module và mảnh giao diện để tải song song một lượt thay vì nối đuôi nhau. -->
         <link rel="modulepreload" href="/assets/ai-chat.js" />
         <link rel="modulepreload" href="/assets/login-artwork.js" />
