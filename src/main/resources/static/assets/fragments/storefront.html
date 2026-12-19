@@ -187,73 +187,60 @@
                                 hidden
                             ></section>
                         </aside>
-                        <!-- Đầu trang: điện thoại, laptop, tai nghe tách lớp dựng bằng CSS 3D và SVG, không tải ảnh và không chờ API.
-                             Hình chỉ để trang trí nên ẩn với trình đọc màn hình; --i là thứ tự lớp tính từ lớp giữa. stage.js đổi thiết bị. -->
+                        <!-- Đầu trang: mỗi lượt một sản phẩm cận cảnh, vuốt ngang để đổi. Ảnh đã tách nền nằm trong assets/hero. -->
                         <section class="shop-hero" aria-labelledby="hero-title">
-                            <div class="stage-copy">
-                                <h1 id="hero-title">Công nghệ,<br />từ trong ra ngoài.</h1>
-                                <p>Điện thoại, laptop và phụ kiện. Chọn chi nhánh gần bạn, đặt hàng và theo dõi đơn đến tận tay.</p>
-                                <a class="hero-shop-button" href="#product-shelf">
-                                    Khám phá sản phẩm <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
-                                </a>
+                            <h1 id="hero-title" class="sr-only">StockFlow Tech: điện thoại, laptop, âm thanh và đồng hồ</h1>
+                            <div class="spot-track">
+                                <article class="spot" data-spot="iphone">
+                                    <img class="spot-photo" src="/assets/hero/iphone.webp" width="856" height="1000" alt="" draggable="false" fetchpriority="high" decoding="async" />
+                                    <div class="spot-copy">
+                                        <h2>iPhone 17<br />Pro Max</h2>
+                                        <p>Thân nhôm cam.<br />Ba camera sau.</p>
+                                        <div class="spot-actions">
+                                            <a class="spot-open" href="/?q=iPhone%2017%20Pro%20Max#shop/catalog" data-catalog-link data-sku="IP17-PRO-256-CAM" aria-label="Xem sản phẩm iPhone 17 Pro Max">Xem sản phẩm</a>
+                                            <a class="hero-shop-button" href="#product-shelf">Tất cả sản phẩm</a>
+                                        </div>
+                                    </div>
+                                </article>
+                                <article class="spot" data-spot="laptop">
+                                    <img class="spot-photo" src="/assets/hero/laptop.webp" width="1100" height="914" alt="" draggable="false" fetchpriority="low" decoding="async" />
+                                    <div class="spot-copy">
+                                        <h2>HP OmniBook<br />5 AI</h2>
+                                        <p>Màn hình 16 inch,<br />Core Ultra 5, RAM 16 GB.</p>
+                                        <div class="spot-actions">
+                                            <a class="spot-open" href="/?q=OmniBook%205#shop/catalog" data-catalog-link data-sku="U5-225U/16GB/512GB PCIE/16.0 WUXGA/WIN11 + OFFICE/BẠC" aria-label="Xem sản phẩm HP OmniBook 5 AI">Xem sản phẩm</a>
+                                            <a class="hero-shop-button" href="#product-shelf">Tất cả sản phẩm</a>
+                                        </div>
+                                    </div>
+                                </article>
+                                <article class="spot" data-spot="headphones">
+                                    <img class="spot-photo" src="/assets/hero/headphones.webp" width="677" height="960" alt="" draggable="false" fetchpriority="low" decoding="async" />
+                                    <div class="spot-copy">
+                                        <h2>Sony 1000X<br />The Collexion</h2>
+                                        <p>Chống ồn không dây,<br />trùm kín tai.</p>
+                                        <div class="spot-actions">
+                                            <a class="spot-open" href="/?q=Sony%201000X#shop/catalog" data-catalog-link data-sku="SONY-1000X-THE-COLLEXION" aria-label="Xem sản phẩm Sony 1000X The Collexion">Xem sản phẩm</a>
+                                            <a class="hero-shop-button" href="#product-shelf">Tất cả sản phẩm</a>
+                                        </div>
+                                    </div>
+                                </article>
+                                <article class="spot" data-spot="watch">
+                                    <img class="spot-photo" src="/assets/hero/watch.webp" width="830" height="960" alt="" draggable="false" fetchpriority="low" decoding="async" />
+                                    <div class="spot-copy">
+                                        <h2>Apple Watch<br />Series 12</h2>
+                                        <p>Viền nhôm 42 mm,<br />dây cao su.</p>
+                                        <div class="spot-actions">
+                                            <a class="spot-open" href="/?q=Apple%20Watch%20Series%2012#shop/catalog" data-catalog-link data-sku="APPLE-WATCH-SERIES-12" aria-label="Xem sản phẩm Apple Watch Series 12">Xem sản phẩm</a>
+                                            <a class="hero-shop-button" href="#product-shelf">Tất cả sản phẩm</a>
+                                        </div>
+                                    </div>
+                                </article>
                             </div>
-                            <div class="stage">
-                                <div class="stage-object" data-device="phone" aria-hidden="true">
-                                    <div class="stage-axes"><i></i><i></i><i></i></div>
-                                    <div class="stage-rig">
-                                        <div class="stage-part stage-housing" style="--i: -2"><svg viewBox="0 0 118 236"><defs><linearGradient id="st-alu" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9fb0cf" /><stop offset=".5" stop-color="#5f7196" /><stop offset="1" stop-color="#33415f" /></linearGradient></defs><rect width="118" height="236" rx="20" fill="url(#st-alu)" /><rect x="5" y="5" width="108" height="226" rx="15" fill="#141c30" /><g fill="none" stroke="#2b3857"><path d="M5 92h108M5 176h108M59 92v84" /></g><rect x="11" y="12" width="46" height="46" rx="12" fill="#0a1020" stroke="#7f92b8" /><g fill="#1b2744" stroke="#9fb0cf"><circle cx="24" cy="25" r="8" /><circle cx="44" cy="25" r="8" /><circle cx="24" cy="45" r="8" /></g><circle cx="44" cy="45" r="3" fill="#ffe2b0" /></svg></div>
-                                        <div class="stage-part stage-battery" style="--i: -1"><svg viewBox="0 0 118 236"><rect width="118" height="236" rx="20" fill="#10182b" /><rect x="12" y="66" width="94" height="158" rx="8" fill="#28324c" stroke="#465475" /><g fill="none" stroke="#e0a45c" stroke-width="2"><circle cx="59" cy="138" r="38" /><circle cx="59" cy="138" r="33" /><circle cx="59" cy="138" r="28" /><circle cx="59" cy="138" r="23" /></g><path d="M62 124l-11 16h8l-3 12 11-16h-8z" fill="#f7d9aa" /><rect x="12" y="12" width="94" height="44" rx="8" fill="#1b2540" stroke="#34415f" /><path d="M24 56v10M34 56v10" stroke="#e0a45c" stroke-width="3" /><rect x="22" y="200" width="44" height="3" rx="1.5" fill="#6b7a9c" /><rect x="22" y="208" width="28" height="3" rx="1.5" fill="#4d5b7c" /></svg></div>
-                                        <div class="stage-part stage-board" style="--i: 0"><svg viewBox="0 0 118 236"><rect width="118" height="236" rx="20" fill="#0c3038" /><g fill="none" stroke="#e0a45c" stroke-width="1.3"><path d="M40 84H24v-58h30" /><path d="M46 106v22H20v60h16" /><path d="M72 106v30h26v54H80" /><path d="M78 84h22V34H78" /><path d="M59 106v84" /><path d="M40 94H14v-30" /><path d="M78 94h26v28" /><path d="M52 106v52H34v20" /><path d="M66 106v62h18v30" /></g><g fill="#f4c687"><circle cx="54" cy="26" r="2.6" /><circle cx="36" cy="188" r="2.6" /><circle cx="80" cy="190" r="2.6" /><circle cx="78" cy="34" r="2.6" /><circle cx="59" cy="190" r="2.6" /><circle cx="14" cy="64" r="2.6" /><circle cx="104" cy="122" r="2.6" /><circle cx="34" cy="178" r="2.6" /><circle cx="84" cy="198" r="2.6" /></g><rect x="38" y="66" width="42" height="42" rx="5" fill="#0a1222" stroke="#8ea2c8" /><path d="M59 75l10.5 6v12L59 99l-10.5-6V81z" fill="none" stroke="#7db4ff" stroke-width="1.6" /><path d="M48.5 81L59 87l10.5-6M59 87v12" fill="none" stroke="#7db4ff" stroke-width="1.2" /><g fill="#0a1a26" stroke="#3f6873"><rect x="18" y="140" width="22" height="30" rx="3" /><rect x="84" y="140" width="22" height="18" rx="3" /><rect x="48" y="196" width="32" height="20" rx="3" /><rect x="60" y="18" width="28" height="18" rx="3" /></g></svg><i class="stage-signal"></i></div>
-                                        <div class="stage-part stage-display" style="--i: 1"><svg viewBox="0 0 118 236"><defs><linearGradient id="st-sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b1a5c" /><stop offset=".55" stop-color="#2563eb" /><stop offset="1" stop-color="#8fd4ff" /></linearGradient><clipPath id="st-clip"><rect x="4" y="4" width="110" height="228" rx="16" /></clipPath></defs><rect width="118" height="236" rx="20" fill="#03060f" /><g clip-path="url(#st-clip)"><rect width="118" height="236" fill="url(#st-sky)" /><circle cx="100" cy="196" r="92" fill="#4f8dff" opacity=".45" /><circle cx="104" cy="206" r="62" fill="#9fdcff" opacity=".5" /><circle cx="108" cy="214" r="34" fill="#fff" opacity=".8" /></g><rect x="42" y="11" width="34" height="9" rx="4.5" fill="#03060f" /></svg></div>
-                                        <div class="stage-part stage-glass" style="--i: 2"><svg viewBox="0 0 118 236"><rect x=".75" y=".75" width="116.5" height="234.5" rx="19.5" fill="#bcdcff" fill-opacity=".1" stroke="#e6f2ff" stroke-opacity=".85" stroke-width="1.5" /><path d="M18 2h34L2 112V20A18 18 0 0118 2z" fill="#fff" opacity=".16" /><path d="M66 2h14L2 178v-32z" fill="#fff" opacity=".09" /></svg></div>
-                                    </div>
-                                    <ul class="stage-labels">
-                                        <li style="--i: 2">Mặt kính</li>
-                                        <li style="--i: 1">Màn hình</li>
-                                        <li style="--i: 0">Bo mạch</li>
-                                        <li style="--i: -1">Pin</li>
-                                        <li style="--i: -2">Khung máy</li>
-                                    </ul>
-                                </div>
-                                <div class="stage-object" data-device="laptop" aria-hidden="true" hidden>
-                                    <div class="stage-axes"><i></i><i></i><i></i></div>
-                                    <div class="stage-rig">
-                                        <div class="stage-part stage-housing" style="--i: -2"><svg viewBox="0 0 210 145"><defs><linearGradient id="sl-alu" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9fb0cf" /><stop offset=".5" stop-color="#5f7196" /><stop offset="1" stop-color="#33415f" /></linearGradient></defs><rect width="210" height="145" rx="11" fill="url(#sl-alu)" /><rect x="4" y="4" width="202" height="137" rx="8" fill="#141c30" /><g fill="none" stroke="#2b3857"><path d="M4 66h202M70 66v75M140 66v75" /></g><g fill="#05080f" stroke="#7f92b8"><circle cx="14" cy="14" r="4" /><circle cx="196" cy="14" r="4" /><circle cx="14" cy="131" r="4" /><circle cx="196" cy="131" r="4" /></g></svg></div>
-                                        <div class="stage-part stage-battery" style="--i: -1"><svg viewBox="0 0 210 145"><rect width="210" height="145" rx="11" fill="#10182b" /><g fill="#28324c" stroke="#465475"><rect x="10" y="72" width="58" height="62" rx="5" /><rect x="76" y="72" width="58" height="62" rx="5" /><rect x="142" y="72" width="58" height="62" rx="5" /></g><path d="M106 84l-12 19h10l-4 18 14-21h-10z" fill="#f7d9aa" /><rect x="10" y="10" width="190" height="52" rx="5" fill="#1b2540" stroke="#34415f" /><path d="M39 62v10M105 62v10M171 62v10" stroke="#e0a45c" stroke-width="3" /><g fill="#4d5b7c"><rect x="18" y="122" width="30" height="3" rx="1.5" /><rect x="150" y="122" width="30" height="3" rx="1.5" /></g></svg></div>
-                                        <div class="stage-part stage-board" style="--i: 0"><svg viewBox="0 0 210 145"><rect width="210" height="145" rx="11" fill="#0c3038" /><g fill="none" stroke="#e0a45c" stroke-width="1.5"><path d="M84 46H62M84 56H58v34H36M126 46h24M126 56h28v36h22M96 72v24H70v26M105 72v54M114 72v28h30v24M84 36H66V20M126 36h20V18" /><circle cx="34" cy="40" r="23" /><circle cx="176" cy="40" r="23" /></g><g fill="#f4c687"><circle cx="36" cy="90" r="2.8" /><circle cx="176" cy="92" r="2.8" /><circle cx="70" cy="122" r="2.8" /><circle cx="105" cy="126" r="2.8" /><circle cx="144" cy="124" r="2.8" /><circle cx="66" cy="20" r="2.8" /><circle cx="146" cy="18" r="2.8" /></g><g fill="none" stroke="#7fb3bd" stroke-width="1.3"><path d="M40.0 40.0L49.7 50.7" /><path d="M38.2 44.2L37.5 58.7" /><path d="M34.0 46.0L23.3 55.7" /><path d="M29.8 44.2L15.3 43.5" /><path d="M28.0 40.0L18.3 29.3" /><path d="M29.8 35.8L30.5 21.3" /><path d="M34.0 34.0L44.7 24.3" /><path d="M38.2 35.8L52.7 36.5" /><path d="M182.0 40.0L191.7 50.7" /><path d="M180.2 44.2L179.5 58.7" /><path d="M176.0 46.0L165.3 55.7" /><path d="M171.8 44.2L157.3 43.5" /><path d="M170.0 40.0L160.3 29.3" /><path d="M171.8 35.8L172.5 21.3" /><path d="M176.0 34.0L186.7 24.3" /><path d="M180.2 35.8L194.7 36.5" /></g><rect x="84" y="28" width="42" height="44" rx="5" fill="#0a1222" stroke="#8ea2c8" /><path d="M105 38l11 6.5v13L105 64l-11-6.5v-13z" fill="none" stroke="#7db4ff" stroke-width="1.7" /><path d="M94 44.5l11 6.5 11-6.5M105 51v13" fill="none" stroke="#7db4ff" stroke-width="1.3" /><g fill="#0a1a26" stroke="#3f6873"><rect x="22" y="100" width="34" height="26" rx="3" /><rect x="156" y="102" width="34" height="24" rx="3" /></g></svg><i class="stage-signal"></i></div>
-                                        <div class="stage-part stage-keyboard" style="--i: 1"><svg viewBox="0 0 210 145"><rect width="210" height="145" rx="11" fill="#8fa1c2" /><rect x="11" y="12" width="188" height="64" rx="5" fill="#0a1020" /><path d="M17 17h10.6v8.5h-10.6zM30.6 17h10.6v8.5h-10.6zM44.2 17h10.6v8.5h-10.6zM57.8 17h10.6v8.5h-10.6zM71.4 17h10.6v8.5h-10.6zM85 17h10.6v8.5h-10.6zM98.6 17h10.6v8.5h-10.6zM112.2 17h10.6v8.5h-10.6zM125.8 17h10.6v8.5h-10.6zM139.39999999999998 17h10.6v8.5h-10.6zM153 17h10.6v8.5h-10.6zM166.6 17h10.6v8.5h-10.6zM180.2 17h10.6v8.5h-10.6zM17 28.5h10.6v8.5h-10.6zM30.6 28.5h10.6v8.5h-10.6zM44.2 28.5h10.6v8.5h-10.6zM57.8 28.5h10.6v8.5h-10.6zM71.4 28.5h10.6v8.5h-10.6zM85 28.5h10.6v8.5h-10.6zM98.6 28.5h10.6v8.5h-10.6zM112.2 28.5h10.6v8.5h-10.6zM125.8 28.5h10.6v8.5h-10.6zM139.39999999999998 28.5h10.6v8.5h-10.6zM153 28.5h10.6v8.5h-10.6zM166.6 28.5h10.6v8.5h-10.6zM180.2 28.5h10.6v8.5h-10.6zM17 40h10.6v8.5h-10.6zM30.6 40h10.6v8.5h-10.6zM44.2 40h10.6v8.5h-10.6zM57.8 40h10.6v8.5h-10.6zM71.4 40h10.6v8.5h-10.6zM85 40h10.6v8.5h-10.6zM98.6 40h10.6v8.5h-10.6zM112.2 40h10.6v8.5h-10.6zM125.8 40h10.6v8.5h-10.6zM139.39999999999998 40h10.6v8.5h-10.6zM153 40h10.6v8.5h-10.6zM166.6 40h10.6v8.5h-10.6zM180.2 40h10.6v8.5h-10.6zM17 51.5h10.6v8.5h-10.6zM30.6 51.5h10.6v8.5h-10.6zM44.2 51.5h10.6v8.5h-10.6zM57.8 51.5h10.6v8.5h-10.6zM71.4 51.5h10.6v8.5h-10.6zM85 51.5h10.6v8.5h-10.6zM98.6 51.5h10.6v8.5h-10.6zM112.2 51.5h10.6v8.5h-10.6zM125.8 51.5h10.6v8.5h-10.6zM139.39999999999998 51.5h10.6v8.5h-10.6zM153 51.5h10.6v8.5h-10.6zM166.6 51.5h10.6v8.5h-10.6zM180.2 51.5h10.6v8.5h-10.6zM17 63h10.6v8.5h-10.6zM30.6 63h10.6v8.5h-10.6zM44.2 63h10.6v8.5h-10.6zM57.8 63h10.6v8.5h-10.6zM139.39999999999998 63h10.6v8.5h-10.6zM153 63h10.6v8.5h-10.6zM166.6 63h10.6v8.5h-10.6zM180.2 63h10.6v8.5h-10.6z" fill="#26324e" /><path d="M71.4 63h65v8.5h-65z" fill="#26324e" /><rect x="64" y="86" width="82" height="49" rx="5" fill="#a9b8d4" stroke="#6b7c9f" /></svg></div>
-                                        <div class="stage-part stage-display" style="--i: 2"><svg viewBox="0 0 210 145"><defs><linearGradient id="sl-sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b1a5c" /><stop offset=".55" stop-color="#2563eb" /><stop offset="1" stop-color="#8fd4ff" /></linearGradient><clipPath id="sl-clip"><rect x="6" y="6" width="198" height="130" rx="6" /></clipPath></defs><rect width="210" height="145" rx="11" fill="#03060f" /><g clip-path="url(#sl-clip)"><rect width="210" height="145" fill="url(#sl-sky)" /><circle cx="172" cy="130" r="98" fill="#4f8dff" opacity=".45" /><circle cx="180" cy="134" r="64" fill="#9fdcff" opacity=".5" /><circle cx="188" cy="138" r="34" fill="#fff" opacity=".8" /><path d="M6 6h56L6 78z" fill="#fff" opacity=".12" /></g><circle cx="105" cy="3" r="1.3" fill="#5f7196" /></svg></div>
-                                    </div>
-                                    <ul class="stage-labels">
-                                        <li style="--i: 2">Màn hình</li>
-                                        <li style="--i: 1">Bàn phím</li>
-                                        <li style="--i: 0">Bo mạch</li>
-                                        <li style="--i: -1">Pin</li>
-                                        <li style="--i: -2">Vỏ máy</li>
-                                    </ul>
-                                </div>
-                                <div class="stage-object" data-device="audio" aria-hidden="true" hidden>
-                                    <div class="stage-axes"><i></i><i></i><i></i></div>
-                                    <div class="stage-rig">
-                                        <div class="stage-part stage-housing" style="--i: -2"><svg viewBox="0 0 200 200"><defs><linearGradient id="sa-alu" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9fb0cf" /><stop offset=".5" stop-color="#5f7196" /><stop offset="1" stop-color="#33415f" /></linearGradient></defs><circle cx="100" cy="100" r="100" fill="url(#sa-alu)" /><circle cx="100" cy="100" r="93" fill="#141c30" /><circle cx="100" cy="100" r="74" fill="none" stroke="#2b3857" /><circle cx="100" cy="100" r="50" fill="none" stroke="#2b3857" /><g fill="#05080f" stroke="#7f92b8"><circle cx="100" cy="17" r="4.5" /><circle cx="100" cy="183" r="4.5" /><circle cx="17" cy="100" r="4.5" /><circle cx="183" cy="100" r="4.5" /></g></svg></div>
-                                        <div class="stage-part stage-board" style="--i: -1"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="100" fill="#0c3038" /><g fill="none" stroke="#e0a45c" stroke-width="1.7"><path d="M78 88H48v-30M78 100H30M78 112H52v34M122 88h30V56M122 100h48M122 112h28v36M92 122v44M108 122v44M92 78V34M108 78V34" /></g><g fill="#f4c687"><circle cx="48" cy="58" r="3" /><circle cx="30" cy="100" r="3" /><circle cx="52" cy="146" r="3" /><circle cx="152" cy="56" r="3" /><circle cx="170" cy="100" r="3" /><circle cx="150" cy="148" r="3" /><circle cx="92" cy="166" r="3" /><circle cx="108" cy="166" r="3" /><circle cx="92" cy="34" r="3" /><circle cx="108" cy="34" r="3" /></g><rect x="78" y="78" width="44" height="44" rx="5" fill="#0a1222" stroke="#8ea2c8" /></svg><i class="stage-signal"></i></div>
-                                        <div class="stage-part stage-magnet" style="--i: 0"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="100" fill="#10182b" /><circle cx="100" cy="100" r="74" fill="#28324c" stroke="#465475" /><g fill="none" stroke="#e0a45c" stroke-width="2.6"><circle cx="100" cy="100" r="62" /><circle cx="100" cy="100" r="56" /><circle cx="100" cy="100" r="50" /><circle cx="100" cy="100" r="44" /></g><circle cx="100" cy="100" r="32" fill="#c3d0e8" /><circle cx="100" cy="100" r="13" fill="#10182b" /></svg></div>
-                                        <div class="stage-part stage-display" style="--i: 1"><svg viewBox="0 0 200 200"><defs><radialGradient id="sa-cone"><stop stop-color="#fff" /><stop offset=".28" stop-color="#9fdcff" /><stop offset=".62" stop-color="#2563eb" /><stop offset="1" stop-color="#0b1a5c" /></radialGradient></defs><circle cx="100" cy="100" r="100" fill="#03060f" /><circle cx="100" cy="100" r="88" fill="url(#sa-cone)" /><path d="M136.0 100.0L184.0 100.0M135.3 107.0L182.4 116.4M133.3 113.8L177.6 132.1M129.9 120.0L169.8 146.7M125.5 125.5L159.4 159.4M120.0 129.9L146.7 169.8M113.8 133.3L132.1 177.6M107.0 135.3L116.4 182.4M100.0 136.0L100.0 184.0M93.0 135.3L83.6 182.4M86.2 133.3L67.9 177.6M80.0 129.9L53.3 169.8M74.5 125.5L40.6 159.4M70.1 120.0L30.2 146.7M66.7 113.8L22.4 132.1M64.7 107.0L17.6 116.4M64.0 100.0L16.0 100.0M64.7 93.0L17.6 83.6M66.7 86.2L22.4 67.9M70.1 80.0L30.2 53.3M74.5 74.5L40.6 40.6M80.0 70.1L53.3 30.2M86.2 66.7L67.9 22.4M93.0 64.7L83.6 17.6M100.0 64.0L100.0 16.0M107.0 64.7L116.4 17.6M113.8 66.7L132.1 22.4M120.0 70.1L146.7 30.2M125.5 74.5L159.4 40.6M129.9 80.0L169.8 53.3M133.3 86.2L177.6 67.9M135.3 93.0L182.4 83.6" stroke="#fff" stroke-opacity=".22" stroke-width="1.5" /><circle cx="100" cy="100" r="36" fill="none" stroke="#fff" stroke-opacity=".4" /><circle cx="100" cy="100" r="84" fill="none" stroke="#fff" stroke-opacity=".4" /></svg></div>
-                                        <div class="stage-part stage-cushion" style="--i: 2"><svg viewBox="0 0 200 200"><defs><radialGradient id="sa-pad"><stop offset=".56" stop-color="#1a2540" /><stop offset=".76" stop-color="#5b6d93" /><stop offset="1" stop-color="#1e2a47" /></radialGradient></defs><path fill-rule="evenodd" d="M100 0a100 100 0 100 200 100 100 0 000-200zm0 44a56 56 0 110 112 56 56 0 010-112z" fill="url(#sa-pad)" /><circle cx="100" cy="100" r="56" fill="#bcdcff" fill-opacity=".07" stroke="#c9d8f2" stroke-opacity=".6" /></svg></div>
-                                    </div>
-                                    <ul class="stage-labels">
-                                        <li style="--i: 2">Đệm tai</li>
-                                        <li style="--i: 1">Màng loa</li>
-                                        <li style="--i: 0">Nam châm</li>
-                                        <li style="--i: -1">Bo mạch</li>
-                                        <li style="--i: -2">Vỏ tai nghe</li>
-                                    </ul>
-                                </div>
-                                <div class="stage-switch" role="group" aria-label="Xem cấu tạo thiết bị">
-                                    <button type="button" data-stage-device="phone" aria-pressed="true">Điện thoại</button>
-                                    <button type="button" data-stage-device="laptop" aria-pressed="false">Laptop</button>
-                                    <button type="button" data-stage-device="audio" aria-pressed="false">Tai nghe</button>
-                                </div>
+                            <div class="spot-nav" role="group" aria-label="Sản phẩm nổi bật">
+                                <button type="button" aria-current="true">iPhone</button>
+                                <button type="button" aria-current="false">Laptop</button>
+                                <button type="button" aria-current="false">Tai nghe</button>
+                                <button type="button" aria-current="false">Đồng hồ</button>
                             </div>
                         </section>
                     </div>
