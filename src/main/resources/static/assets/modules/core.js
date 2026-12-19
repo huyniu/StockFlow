@@ -1026,7 +1026,6 @@ export function initializeFeature() {
     );
     document.addEventListener('close', __stockflowApp.syncMobilePurchase, true);
     (storefrontRevealSelector = [
-        '.shop-hero',
         '.shop-benefits > span',
         '.product-card',
         '.shelf-heading',

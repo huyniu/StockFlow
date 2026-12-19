@@ -599,12 +599,6 @@ document.addEventListener(
                 image.hidden = true;
                 return;
             }
-            // Banner giữ tên/giá/liên kết khi CDN lỗi; không thay bằng ảnh của sản phẩm khác.
-            if (image instanceof HTMLImageElement && image.hasAttribute('data-hero-image')) {
-                image.hidden = true;
-                __stockflowApp.$('.hero-image-error', image.closest('.hero-device-media')).hidden = false;
-                return;
-            }
             if (!(image instanceof HTMLImageElement) || !image.classList.contains('product-card-img')) return;
             // Ảnh thay thế sẽ chạy hiệu ứng khi tải xong; lỗi tải không được giữ trạng thái ảnh mờ.
             image.classList.remove('gallery-image-enter');

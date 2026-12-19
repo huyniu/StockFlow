@@ -338,17 +338,18 @@ async function verifyScrollMotion(width, theme) {
         await send('Emulation.setDeviceMetricsOverride', { width, height: 950, deviceScaleFactor: 1, mobile: width < 768 });
         await evaluate(`sessionStorage.removeItem('stockflow.web.cart.v1')`);
         await send('Page.navigate', { url: base + '/' });
-        await until(`document.querySelectorAll('#catalog-grid .product-card').length===4 && document.querySelector('a.hero-device')`);
+        await until(`document.querySelectorAll('#catalog-grid .product-card').length===4`);
         await new Promise(resolve => setTimeout(resolve, 750));
         for (const theme of ['light', 'dark']) {
             await evaluate(`if(document.documentElement.dataset.theme!=='${theme}')document.querySelector('#theme-toggle').click();window.scrollTo({top:0,behavior:'instant'})`);
             await new Promise(resolve => setTimeout(resolve, 400));
             if (!before) {
                 assert.equal(await evaluate(`document.documentElement.dataset.theme`), theme, 'Theme toggle stays applied');
-                assert.ok((await evaluate(`getComputedStyle(document.querySelector('.hero-shop-button')).backgroundImage`)).includes('rgb(37, 99, 235)'), 'Hero CTA gradient starts from brand blue');
-                assert.ok((await evaluate(`getComputedStyle(document.querySelector('.tech-hero')).backgroundImage`)).startsWith('radial-gradient'), 'Hero uses static gradients');
-                assert.equal(await evaluate(`getComputedStyle(document.querySelector('.hero-showcase'),'::before').content`), 'none');
-                assert.ok(await evaluate(`[...document.querySelectorAll('a.hero-device')].every(card=>getComputedStyle(card).animationName==='none')`));
+                assert.equal(await evaluate(`getComputedStyle(document.querySelector('.hero-shop-button')).backgroundColor`), 'rgb(255, 255, 255)', 'Hero CTA stays white on the dark stage in both themes');
+                assert.ok((await evaluate(`getComputedStyle(document.querySelector('.shop-hero')).backgroundImage`)).startsWith('radial-gradient'), 'Hero uses static gradients');
+                assert.equal(await evaluate(`document.querySelectorAll('.shop-hero a, .shop-hero img').length`), 1, 'Hero shows the exploded device and one CTA, no product cards');
+                assert.equal(await evaluate(`document.querySelectorAll('.stage-part').length`), 5);
+                assert.ok(await evaluate(`(()=>{const hero=document.querySelector('.shop-hero').getBoundingClientRect();return [...document.querySelectorAll('.stage-labels li')].every(label=>{const r=label.getBoundingClientRect();return r.right<=hero.right&&r.bottom<=hero.bottom})})()`), 'Hero labels are not clipped');
                 assert.equal(await evaluate(`document.querySelectorAll('.hero-atmosphere,.hero-label,#storefront-view .eyebrow,.catalog-demo-note').length`), 0);
                 assert.ok(await evaluate(`document.documentElement.scrollWidth<=innerWidth+1`));
             }

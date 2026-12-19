@@ -41,26 +41,11 @@
         border-color: transparent;
         box-shadow: none;
     }
-
-    /* Cỡ chữ tối thiểu 12px cho mọi chữ khách cần đọc. */
-    body #storefront-view .hero-copy p {
-        font-size: 14px;
-    }
-    body #storefront-view .hero-copy a,
     body #storefront-view .discovery-heading .button,
     body #storefront-view .catalog-toolbar .button,
     body #storefront-view .catalog-toolbar button {
         font-size: 14px;
         white-space: nowrap;
-    }
-    body #storefront-view .hero-device-category,
-    body #storefront-view .hero-device-name,
-    body #storefront-view .hero-device:not(.hero-device-main) .hero-device-name {
-        font-size: 12px;
-    }
-    body #storefront-view .hero-device-price,
-    body #storefront-view .hero-device:not(.hero-device-main) .hero-device-price {
-        font-size: 13px;
     }
     body #storefront-view .tech-benefits strong {
         font-size: 14px;

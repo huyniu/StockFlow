@@ -6,52 +6,6 @@
     --storefront-motion-easing: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-#storefront-view .shop-discovery > .tech-hero {
-    color: var(--text);
-    background: var(--surface);
-    border-color: var(--line);
-    box-shadow: none;
-}
-#storefront-view .tech-hero .hero-copy h1 {
-    margin-top: 0;
-    color: var(--text);
-}
-#storefront-view .tech-hero .hero-copy h1 em {
-    color: inherit;
-    background: none;
-    -webkit-text-fill-color: currentColor;
-}
-#storefront-view .tech-hero .hero-copy p,
-#storefront-view .tech-hero .hero-details,
-#storefront-view .tech-hero .hero-details > span {
-    color: var(--muted);
-}
-#storefront-view .tech-hero .hero-details > span {
-    font-size: 12px;
-    letter-spacing: normal;
-}
-#storefront-view .hero-showcase::before {
-    content: none;
-}
-#storefront-view .hero-device,
-#storefront-view .hero-device:hover,
-#storefront-view .hero-device:focus-visible {
-    border-color: var(--line);
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
-}
-#storefront-view a.hero-device {
-    animation: none;
-}
-#storefront-view .tech-hero .hero-shop-button {
-    background: var(--brand);
-    color: var(--brand-contrast);
-    border-color: var(--brand);
-    box-shadow: none;
-}
-#storefront-view .tech-hero .hero-shop-button:hover {
-    background: var(--brand-hover);
-}
-
 /* Repeatable scroll fade, without moving the observer's geometry at viewport
    edges. Hover keeps its separate transform; shopping controls stay usable. */
 #storefront-view .product-card.scroll-reveal {

@@ -1,0 +1,242 @@
+/* Đầu trang: điện thoại tách lớp theo phép chiếu trục đo. Không dùng perspective, nên vị trí nhãn và trục lắp ráp
+   tính thẳng được từ --pw (rộng máy) và --gap (khoảng cách lớp): sin(58deg) = 0.848 là độ dịch dọc của mỗi lớp. */
+:root {
+    --stage-ink: #070b18;
+}
+#storefront-view .shop-hero {
+    --pw: 132px;
+    --gap: 50px;
+    --shut: 5px;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    min-width: 0;
+    height: var(--discovery-height);
+    overflow: hidden;
+    border-radius: 20px;
+    color: #fff;
+    background: radial-gradient(62% 78% at 74% 54%, #173a9c 0%, #0d1c4d 42%, transparent 100%) var(--stage-ink);
+}
+.stage-copy {
+    padding-left: 44px;
+}
+#storefront-view .stage-copy h1 {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(34px, 3.5vw, 50px);
+    font-weight: 700;
+    line-height: 1.14;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+}
+#storefront-view .stage-copy p {
+    max-width: 40ch;
+    margin: 18px 0 28px;
+    color: #b6c3de;
+    font-size: 15px;
+    line-height: 1.6;
+}
+#storefront-view .hero-shop-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 22px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--stage-ink);
+    font-size: 15px;
+    font-weight: 650;
+    text-decoration: none;
+}
+#storefront-view .hero-shop-button:hover {
+    background: #dbe8ff;
+}
+#storefront-view .hero-shop-button:focus-visible {
+    outline: 3px solid #7db4ff;
+    outline-offset: 3px;
+}
+.hero-shop-button .icon {
+    width: 18px;
+    height: 18px;
+}
+
+.stage {
+    position: relative;
+    align-self: stretch;
+}
+/* Gốc tọa độ là tâm bo mạch; lệch trái để dành chỗ cho nhãn. */
+.stage-object {
+    position: absolute;
+    top: 50%;
+    left: calc(50% - 44px);
+}
+.stage-rig {
+    transform: rotateX(58deg) rotateZ(-42deg);
+    transform-style: preserve-3d;
+}
+.stage-part {
+    position: absolute;
+    top: calc(var(--pw) * -1);
+    left: calc(var(--pw) / -2);
+    width: var(--pw);
+    height: calc(var(--pw) * 2);
+    translate: 0 0 calc(var(--i) * var(--gap));
+    transform-style: preserve-3d;
+}
+.stage-part svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+/* Bề dày của từng lớp: một bản sao tối nằm ngay bên dưới. */
+.stage-part::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: calc(var(--pw) * 0.17);
+    background: var(--edge);
+    transform: translateZ(-4px);
+}
+.stage-housing { --edge: #2a3754; }
+.stage-battery { --edge: #050914; }
+.stage-board { --edge: #d0934a; }
+.stage-display { --edge: #1d4ed8; }
+.stage-glass { --edge: rgb(190 220 255 / 16%); }
+/* Tín hiệu chạy quanh chip; chỉ đổi opacity nên không phải vẽ lại. */
+.stage-signal {
+    position: absolute;
+    top: 37%;
+    left: 50%;
+    width: 64%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(125 180 255 / 75%), transparent);
+    translate: -50% -50%;
+    opacity: 0.25;
+}
+
+/* Ba trục lắp ráp đi qua các góc máy, đứng sau mọi lớp. */
+.stage-axes i {
+    position: absolute;
+    width: 0;
+    height: calc(var(--gap) * 3.392);
+    border-left: 1px dashed rgb(167 196 255 / 45%);
+}
+.stage-axes i:nth-child(1) { translate: calc(var(--pw) * 1.0) calc(var(--pw) * 0.21 - 50%); }
+.stage-axes i:nth-child(2) { translate: calc(var(--pw) * -1.0) calc(var(--pw) * -0.21 - 50%); }
+.stage-axes i:nth-child(3) { translate: calc(var(--pw) * 0.29) calc(var(--pw) * 0.55 - 50%); }
+
+.stage-labels {
+    position: absolute;
+    top: calc(var(--pw) * 0.21);
+    left: calc(var(--pw) * 1.03);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.stage-labels li {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #d3def5;
+    font-size: 12.5px;
+    line-height: 1;
+    white-space: nowrap;
+    translate: 0 calc(var(--i) * var(--gap) * -0.848 - 50%);
+}
+.stage-labels li::before {
+    content: '';
+    width: 22px;
+    border-top: 1px solid rgb(167 196 255 / 55%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .stage-part {
+        animation: stage-open 1.1s cubic-bezier(0.16, 0.9, 0.24, 1) both;
+    }
+    .stage-labels,
+    .stage-axes {
+        animation: stage-show 0.5s 0.75s ease-out both;
+    }
+    .stage-signal {
+        animation: stage-signal 2.8s ease-in-out infinite alternate;
+    }
+    /* Cuộn xuống thì các lớp ráp lại thành máy. Trình duyệt chưa hỗ trợ vẫn giữ nguyên hình tách lớp. */
+    @supports (animation-timeline: scroll()) {
+        .stage-part {
+            animation: stage-open 1.1s cubic-bezier(0.16, 0.9, 0.24, 1) both, stage-shut linear both;
+            animation-timeline: auto, scroll(root);
+            animation-range: normal, 20px 380px;
+        }
+        .stage-labels,
+        .stage-axes {
+            animation: stage-show 0.5s 0.75s ease-out backwards, stage-hide linear forwards;
+            animation-timeline: auto, scroll(root);
+            animation-range: normal, 20px 150px;
+        }
+    }
+}
+@keyframes stage-open {
+    from { transform: translateZ(calc(var(--i) * (var(--shut) - var(--gap)))); }
+}
+@keyframes stage-shut {
+    to { translate: 0 0 calc(var(--i) * var(--shut)); }
+}
+@keyframes stage-show {
+    from { opacity: 0; }
+}
+@keyframes stage-hide {
+    to { opacity: 0; }
+}
+@keyframes stage-signal {
+    to { opacity: 0.9; }
+}
+
+@media (max-width: 1000px) {
+    /* Đầu trang đứng trước dải danh mục ngang trên màn hình nhỏ. */
+    #storefront-view .shop-hero {
+        order: -1;
+        --pw: 116px;
+        --gap: 46px;
+        height: 400px;
+    }
+    .stage-copy {
+        padding-left: 32px;
+    }
+    .stage-object {
+        left: calc(50% - 50px);
+    }
+}
+@media (max-width: 760px) {
+    /* Tràn hết bề ngang và nối liền header thành một mặt phẳng. */
+    #storefront-view .shop-hero {
+        --pw: clamp(92px, 29vw, 124px);
+        --gap: clamp(36px, 11.5vw, 48px);
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        height: auto;
+        margin: -17px calc(50% - 50vw) 0;
+        border-radius: 0;
+        background: radial-gradient(95% 46% at 44% 70%, #173a9c 0%, #0d1c4d 48%, transparent 100%) var(--stage-ink);
+    }
+    .stage-copy {
+        padding: 26px 18px 0;
+    }
+    #storefront-view .stage-copy h1 {
+        font-size: clamp(31px, 10vw, 46px);
+        line-height: 1.12;
+    }
+    #storefront-view .stage-copy p {
+        margin: 12px 0 18px;
+    }
+    .stage {
+        height: calc(var(--pw) * 1.142 + var(--gap) * 3.392 + 44px);
+    }
+    .stage-object {
+        left: calc(var(--pw) * 1.04 + 20px);
+    }
+}

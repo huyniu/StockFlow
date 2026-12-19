@@ -61,9 +61,6 @@
     .product-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-    .shop-hero {
-        padding: 30px;
-    }
     .order-layout {
         grid-template-columns: 1fr;
     }
@@ -128,21 +125,6 @@
     }
     .shop-main {
         padding: 17px 16px 0;
-    }
-    .shop-hero {
-        grid-template-columns: 1fr;
-        padding: 28px;
-        min-height: auto;
-    }
-    .hero-copy h1 {
-        font-size: 34px;
-    }
-    .hero-copy p {
-        font-size: 11px;
-    }
-    .hero-details {
-        margin-top: 18px;
-        font-size: 8px;
     }
     .shop-benefits {
         flex-wrap: wrap;

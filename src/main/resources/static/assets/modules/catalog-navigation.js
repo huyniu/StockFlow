@@ -1154,82 +1154,6 @@ function productArt(product) {
         `;
     }
 
-function renderHeroShowcase(products, { failed = false } = {}) {
-        const container = __stockflowApp.$('#hero-showcase');
-        const candidates = products.filter(
-            (product) => product.status === 'ACTIVE' && Number.isSafeInteger(Number(product.id)),
-        );
-        const selected = [];
-        const categories = new Set();
-        candidates.forEach((product) => {
-            if (selected.length < 3 && !categories.has(product.category_id)) {
-                selected.push(product);
-                categories.add(product.category_id);
-            }
-        });
-        candidates.forEach((product) => {
-            if (selected.length < 3 && !selected.some((value) => value.id === product.id)) selected.push(product);
-        });
-        // Chỉ thay DOM khi dữ liệu công khai đổi, tránh phát lại hiệu ứng và làm mất focus không cần thiết.
-        const signature = JSON.stringify({
-            products: selected.map((product) => [
-                product.id,
-                product.name,
-                product.category_name,
-                product.brand_name,
-                product.image_url,
-                product.image_urls,
-                product.min_price,
-                product.max_price,
-                product.unit_price,
-            ]),
-            failed,
-        });
-        if (container.dataset.signature === signature) return;
-        container.dataset.signature = signature;
-        container.dataset.count = String(selected.length);
-        container.setAttribute('aria-busy', 'false');
-        if (!selected.length) {
-            container.innerHTML = `
-                <div class="hero-showcase-empty">
-                    <span>KHÁM PHÁ CÙNG STOCKFLOW</span>
-                    <strong>Một lựa chọn mới.<br />Một trải nghiệm mới.</strong>
-                    <p>${failed ? 'Chưa tải được sản phẩm. Bạn có thể thử làm mới kệ hàng bên dưới.' : 'Khám phá danh mục hoặc đổi bộ lọc để tìm thiết bị phù hợp với bạn.'}</p>
-                </div>
-            `;
-            return;
-        }
-        const positions = ['main', 'secondary', 'tertiary'];
-        container.innerHTML = selected
-            .map((product, index) => {
-                const source =
-                    __stockflowApp.safeProductImageUrl(product.image_url) ||
-                    (product.image_urls || []).map(__stockflowApp.safeProductImageUrl).find(Boolean);
-                const price = product.min_price ?? product.unit_price;
-                const from = product.min_price != null && Number(product.min_price) !== Number(product.max_price);
-                return `
-                    <a class="hero-device hero-device-${positions[index]}" href="${__stockflowApp.productPagePath(product.id)}"
-                        data-product-link data-product-id="${product.id}" aria-label="Xem sản phẩm ${__stockflowApp.escapeHtml(product.name)}">
-                        <div class="hero-device-media">
-                            ${
-                                source
-                                    ? `<img src="${__stockflowApp.escapeHtml(source)}" alt="${__stockflowApp.escapeHtml(product.name)}"
-                                width="320" height="320" decoding="async" data-hero-image />`
-                                    : ''
-                            }
-                            <span class="hero-image-error" ${source ? 'hidden' : ''}>${source ? 'Ảnh chưa tải được.' : 'Xem thông tin sản phẩm'}</span>
-                        </div>
-                        <div class="hero-device-information">
-                            <span class="hero-device-category">${__stockflowApp.escapeHtml(product.brand_name || product.category_name)}</span>
-                            <span class="hero-device-name">${__stockflowApp.escapeHtml(product.name)}</span>
-                            <strong class="hero-device-price">${from ? 'Từ ' : ''}${__stockflowApp.amount(price)}</strong>
-                        </div>
-                    </a>
-                `;
-            })
-            .join('');
-    }
-
 function productStock(product) {
         if (product.status !== 'ACTIVE') return { tone: 'empty', label: 'Đã ngừng kinh doanh' };
         const rows = __stockflowApp.state.detailAvailability;
@@ -1543,7 +1467,6 @@ registerFeature({
 "loadSearchSuggestions": () => loadSearchSuggestions,
 "selectSearchSuggestion": () => selectSearchSuggestion,
 "productArt": () => productArt,
-"renderHeroShowcase": () => renderHeroShowcase,
 "productStock": () => productStock,
 "refreshProductStock": () => refreshProductStock,
 "loadProductAvailability": () => loadProductAvailability,

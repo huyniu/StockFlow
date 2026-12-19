@@ -1,6 +1,8 @@
 <!-- Thiết kế khu vực đầu trang chỉ thay giao diện; dữ liệu trưng bày lấy từ catalog thật hiện có. -->
 # Khu trưng bày công nghệ StockFlow
 
+> Cập nhật 19/12/2026: ba thẻ sản phẩm đã được thay bằng hình điện thoại tách lớp dựng bằng CSS 3D và SVG (`frontend/css/stage.css`). Hình tự ráp lại khi cuộn, không gọi API, không tải ảnh. Phần dưới là ghi chép của bản cũ.
+
 Ngày 05/10/2026, thay banner minh họa góc làm việc bằng khu trưng bày sản phẩm theo nhận diện xanh dương.
 
 ## Giao diện

@@ -111,12 +111,12 @@
     background: var(--surface);
     border-color: var(--line);
 }
+
 :root[data-theme='dark']
     :is(
         .search-box,
         /* Ô danh mục chưa chọn cũng dùng nền tối để chữ sáng không bị chìm trên nền trắng. */
         .home-category-list .category-menu-item,
-        .hero-stamp,
         .inline-info,
         .order-info,
         .catalog-count,
@@ -142,6 +142,7 @@
     background: var(--surface-muted);
     border-color: var(--line);
 }
+
 :root[data-theme='dark']
     :is(
         input,
@@ -194,8 +195,7 @@
 
 /* Tiêu đề, giá trị và điều khiển giữ chữ rõ ràng; các trạng thái dùng bảng màu riêng bên dưới. */
 :root[data-theme='dark']
-    :is(
-        h1,
+    :is(h1,
         h2,
         h3,
         .home-categories-heading,
@@ -215,18 +215,15 @@
         .catalog-detail-facts dd,
         .shop-product-sku span,
         .catalog-category-total,
-        .hero-stamp strong,
         .spec-editor legend,
         .original-color-fields legend,
         .configuration-create-disclosure > summary,
         .product-branch-panel summary,
-        .branch-stock-option
-    ) {
+        .branch-stock-option) {
     color: var(--text);
 }
 :root[data-theme='dark']
-    :is(
-        label,
+    :is(label,
         .catalog-form label,
         .catalog-filter label,
         .configuration-color-fields label,
@@ -235,9 +232,6 @@
         .shop-product-page .color-picker legend,
         .brand-shop,
         .shop-brand small,
-        .hero-copy p,
-        .hero-details,
-        .hero-stamp,
         .shop-benefits,
         .catalog-demo-note,
         .product-sku,
@@ -299,30 +293,18 @@
         .footer-brand,
         .footer-brand small,
         .shop-footer,
-        .page-footer
-    ) {
+        .page-footer) {
     color: var(--muted);
 }
 :root[data-theme='dark']
-    :is(
-        .product-category,
-        .hero-copy .eyebrow,
-        .hero-copy h1 em,
+    :is(.product-category,
         .product-page-breadcrumb a,
         .product-page-back,
         .price,
         .catalog-price,
         .catalog-action-restore,
-        .product-card-link:hover h3
-    ) {
+        .product-card-link:hover h3) {
     color: var(--brand);
-}
-
-/* Nền banner và vùng giá dùng gradient tối; màu giá/stock vẫn nổi bật theo nghĩa nghiệp vụ. */
-:root[data-theme='dark'] .shop-hero {
-    background:
-        radial-gradient(ellipse at 85% 20%, #234a7f 0%, transparent 55%), linear-gradient(115deg, #102b51, #111c30);
-    border-color: var(--line);
 }
 :root[data-theme='dark'] .product-price-panel {
     background: linear-gradient(135deg, #39282e, #2a242a);
@@ -546,33 +528,6 @@
 }
 :root[data-theme='dark'] .mobile-purchase-bar {
     box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.28);
-}
-
-/* Banner trưng bày giữ chữ sáng trên navy; mặt ảnh sáng giúp ảnh catalog giữ màu gốc ở cả hai theme. */
-:root[data-theme='dark'] .shop-discovery > .tech-hero {
-    background:
-        radial-gradient(ellipse at 80% 35%, #2563eb6e, transparent 55%),
-        linear-gradient(120deg, #080f1c 5%, #102653 55%, #16397b);
-    border-color: #2a4776;
-    box-shadow:
-        0 20px 45px #00000038,
-        inset 0 1px 0 #ffffff0f;
-}
-:root[data-theme='dark'] .tech-hero #hero-title {
-    color: #f8fafc;
-}
-:root[data-theme='dark'] .tech-hero .hero-copy p {
-    color: #c2cee4;
-}
-:root[data-theme='dark'] .tech-hero .hero-copy .hero-details {
-    color: #b4c6e3;
-}
-:root[data-theme='dark'] .tech-hero .hero-copy .hero-shop-button {
-    background: var(--brand);
-    color: var(--brand-contrast);
-}
-:root[data-theme='dark'] .tech-hero .hero-copy .hero-shop-button:hover {
-    background: var(--brand-hover);
 }
 :root[data-theme='dark'] .shop-benefits.tech-benefits {
     color: var(--text);

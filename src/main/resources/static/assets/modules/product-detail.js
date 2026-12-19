@@ -541,7 +541,6 @@ async function loadCatalogPage() {
             const result = await response;
             result.content.forEach((product) => __stockflowApp.state.products.set(product.id, product));
             __stockflowApp.renderProducts(result.content);
-            __stockflowApp.renderHeroShowcase(result.content);
             __stockflowApp.$('#catalog-grid').dataset.catalogStatus = 'ready';
             __stockflowApp.$('#catalog-count').textContent =
                 'Hiển thị ' + __stockflowApp.integer(result.content.length) + ' / ' + __stockflowApp.integer(result.total_elements) + ' sản phẩm';
@@ -554,7 +553,6 @@ async function loadCatalogPage() {
                 { message: 'Tải sản phẩm quá lâu. Vui lòng thử lại.' }, '/api/v1/products');
             if (error.name !== 'AbortError') {
                 __stockflowApp.$('#catalog-grid').dataset.catalogStatus = 'error';
-                __stockflowApp.renderHeroShowcase([], { failed: true });
                 __stockflowApp.$('#catalog-grid').innerHTML =
                     '<div class="grid-message"><p role="alert">Chưa tải được sản phẩm. Vui lòng thử lại.</p>' +
                     '<button class="button secondary" type="button" data-action="retry-catalog">Thử lại</button></div>';
