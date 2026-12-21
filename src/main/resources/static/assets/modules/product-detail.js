@@ -13,9 +13,10 @@ function renderProducts(products) {
 
 function productDescription(product) {
         const description = String(product.description ?? '').trim();
-        return `<section id="product-description" class="product-description">
+        return `<section id="product-description" class="product-description ${description.length > 500 ? 'is-long' : ''}">
             <h3>Mô tả sản phẩm</h3>
             <p class="product-description-text ${description ? '' : 'subtle'}">${__stockflowApp.escapeHtml(description || 'Cửa hàng chưa bổ sung mô tả cho sản phẩm này.')}</p>
+            <button class="product-description-more" type="button" data-action="toggle-description" aria-expanded="false">Xem thêm mô tả</button>
         </section>`;
     }
 

@@ -17,7 +17,9 @@ function syncMobilePurchase() {
         Boolean(product && main) &&
         !__stockflowApp.isOperator() &&
         !document.querySelector('dialog[open]');
-    bar.hidden = !eligible || main.getBoundingClientRect().bottom >= 0;
+    // Hiện khi nút mua chính nằm ngoài màn hình, kể cả lúc vừa mở trang và khách chưa cuộn tới.
+    const place = eligible && main.getBoundingClientRect();
+    bar.hidden = !eligible || (place.bottom >= 0 && place.top <= window.innerHeight - 72);
     document.body.classList.toggle('mobile-purchase-visible', !bar.hidden);
     if (!eligible) return;
     const image = __stockflowApp.$('#mobile-purchase-image');

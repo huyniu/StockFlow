@@ -350,6 +350,7 @@ async function verifyScrollMotion(width, theme) {
                 assert.equal(await evaluate(`document.querySelectorAll('.shop-hero .product-card, .shop-hero .price').length`), 0, 'Hero has no product cards or prices');
                 for (const index of [1, 2, 3, 4, 5, 6, 7, 0]) {
                     await evaluate(`document.querySelectorAll('.spot-nav button')[${index}].click()`);
+                    await until(`(()=>{const image=document.querySelectorAll('.spot img')[${index}];return image.complete&&image.naturalWidth>0})()`);
                     await until(`(()=>{const track=document.querySelector('.spot-track');return Math.abs(track.scrollLeft-${index}*track.clientWidth)<2&&document.querySelectorAll('.spot-nav button')[${index}].getAttribute('aria-current')==='true'&&document.querySelectorAll('.spot-nav [aria-current=true]').length===1})()`);
                     assert.ok(await evaluate(`(()=>{const spot=document.querySelectorAll('.spot')[${index}],copy=spot.querySelector('.spot-copy').getBoundingClientRect(),hero=document.querySelector('.shop-hero').getBoundingClientRect(),nav=document.querySelector('.spot-nav button').getBoundingClientRect(),image=spot.querySelector('img');return image.naturalWidth>0&&copy.left>=hero.left&&copy.right<=hero.right&&copy.top>=hero.top&&copy.bottom<=nav.top})()`), 'Hero copy fits for slide ' + index);
                 }

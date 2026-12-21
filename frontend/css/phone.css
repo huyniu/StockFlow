@@ -1,0 +1,102 @@
+/* Tối ưu cho điện thoại, nạp cuối bundle: bớt phần trùng lặp để sản phẩm lên sớm hơn và nút đủ lớn cho ngón tay (44px). */
+.product-description-more {
+    display: none;
+}
+@media (max-width: 760px) {
+    /* Dải danh mục cuộn ngang ngay dưới đầu trang đã có đủ nhóm hàng, nên bỏ khối lối tắt và bộ chọn danh mục lặp lại. */
+    body #storefront-view :is(.category-discovery, .catalog-toolbar, .product-service-strip, .gallery-help) {
+        display: none;
+    }
+
+    /* Tiêu đề kệ hàng và sắp xếp chung một hàng. */
+    body #storefront-view .catalog-shelf-heading {
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+    body #storefront-view .catalog-shelf-heading .catalog-heading-copy {
+        flex: 1 1 0;
+    }
+    body #storefront-view .catalog-title-line {
+        gap: 2px 12px;
+        margin-top: 0;
+    }
+    body #storefront-view .catalog-shelf-heading h2 {
+        font-size: 19px;
+        white-space: nowrap;
+    }
+    body #storefront-view .catalog-shelf-heading .shelf-sort {
+        flex: 0 0 auto;
+        width: auto;
+        min-height: 44px;
+        padding: 0 10px;
+    }
+    body #storefront-view .shelf-sort > span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+    body #storefront-view .catalog-shelf-heading .shelf-sort select {
+        width: 106px;
+        height: 42px;
+    }
+
+    /* Chữ nhỏ nhất trên thẻ sản phẩm. */
+    body #storefront-view .product-tag {
+        font-size: 11px;
+    }
+    body #storefront-view .product-color-preview {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    /* Vùng chạm. Nút sáng/tối nằm trong dải 32px nên chỉ nới vùng bấm, không nới hình. */
+    body .shop-header .theme-toggle {
+        position: relative;
+    }
+    body .shop-header .theme-toggle::after {
+        content: '';
+        position: absolute;
+        inset: -4px 0 -8px -12px;
+    }
+    body #storefront-view .wishlist-product-button,
+    body #storefront-view .pagination-actions .button {
+        min-width: 44px;
+        min-height: 44px;
+    }
+    body #storefront-view .product-card .wishlist-product-button {
+        top: 6px;
+        right: 6px;
+    }
+    body #storefront-view .shop-footer-grid nav {
+        gap: 0;
+    }
+    body #storefront-view .shop-footer-grid :is(button, a:not(.footer-brand)) {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        margin: 0;
+    }
+
+    /* Mô tả dài thu gọn, để thông số và đánh giá không nằm quá xa. */
+    body #storefront-view .product-description.is-long:not(.is-open) .product-description-text {
+        max-height: 260px;
+        overflow: hidden;
+        -webkit-mask-image: linear-gradient(#000 60%, transparent);
+        mask-image: linear-gradient(#000 60%, transparent);
+    }
+    body #storefront-view .product-description.is-long .product-description-more {
+        display: block;
+        width: 100%;
+        min-height: 44px;
+        margin-top: 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: transparent;
+        color: var(--brand);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+    }
+}

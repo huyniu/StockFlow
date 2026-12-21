@@ -793,7 +793,13 @@ document.addEventListener('click', (event) => {
         } else if (action === 'browse-brand')
             __stockflowApp.execute(() => __stockflowApp.browseShopCategory(button.dataset.menuCategory, 'all', button.dataset.brandId));
         else if (action === 'clear-catalog-filter') __stockflowApp.execute(() => __stockflowApp.clearCatalogFilter(button.dataset.filter));
-        else if (action === 'scroll-product-info') {
+        else if (action === 'toggle-description') {
+            const section = button.closest('.product-description');
+            const open = section.classList.toggle('is-open');
+            button.setAttribute('aria-expanded', String(open));
+            button.textContent = open ? 'Thu gọn' : 'Xem thêm mô tả';
+            if (!open) section.scrollIntoView({ block: 'start' });
+        } else if (action === 'scroll-product-info') {
             document.getElementById(button.dataset.target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         } else if (action === 'refresh-product-availability') __stockflowApp.execute(__stockflowApp.loadProductAvailability);
         else if (action === 'select-product-branch') {

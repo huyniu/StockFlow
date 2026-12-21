@@ -11,9 +11,24 @@ export function initializeStage() {
     const buttons = [...nav.children];
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let current = 0;
+    let pageLoaded = false;
 
     // Sang món ở xa (như từ món cuối về món đầu) thì đổi thẳng và hiện dần, không lướt qua mọi món ở giữa.
+    // Chỉ tải ảnh món đang xem và hai món kề bên. Ảnh cũng là khuôn của vệt sáng (--photo) nên gắn cùng lúc;
+    // crossorigin trên thẻ img khớp kiểu tải của mask để trình duyệt không tải hai lần.
+    const loadPhotos = (index) => {
+        for (const at of [index, index + 1, index - 1]) {
+            const spot = spots[(at + spots.length) % spots.length];
+            const photo = spot.querySelector('.spot-photo[data-src]');
+            if (!photo) continue;
+            const source = photo.dataset.src;
+            photo.removeAttribute('data-src');
+            photo.src = source;
+            spot.querySelector('.spot-figure').style.setProperty('--photo', `url('${source}')`);
+        }
+    };
     const show = (index) => {
+        loadPhotos(index);
         const far = Math.abs(index - current) > 2;
         track.scrollTo({ left: index * track.clientWidth, behavior: far || reducedMotion.matches ? 'instant' : 'smooth' });
         if (far && !reducedMotion.matches) track.animate({ opacity: [0, 1] }, { duration: 520, easing: 'ease-out' });
@@ -44,6 +59,7 @@ export function initializeStage() {
                 loadProduct(visible.target.querySelector('[data-sku]').dataset.sku);
             }
             current = arrived;
+            if (pageLoaded) loadPhotos(current);
             buttons.forEach((button, index) => button.setAttribute('aria-current', String(index === current)));
             // Màn hình hẹp: mục lục cuộn ngang, luôn giữ mục đang xem ở giữa.
             const tab = buttons[current];
@@ -92,6 +108,13 @@ export function initializeStage() {
         if (event.animationName === 'spot-progress') show((current + 1) % spots.length);
     });
     hero.classList.add('is-auto');
+    // Món đầu hiện xong mới tải ảnh món kế, để không giành mạng với nó.
+    const afterLoad = () => {
+        pageLoaded = true;
+        loadPhotos(current);
+    };
+    if (document.readyState === 'complete') afterLoad();
+    else window.addEventListener('load', afterLoad, { once: true });
 
     if (!reducedMotion.matches) {
         if (!CSS.supports('animation-timeline: view()')) scrubWithScroll(track, spots);
