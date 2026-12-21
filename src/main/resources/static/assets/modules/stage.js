@@ -20,12 +20,29 @@ export function initializeStage() {
     };
     const stop = () => hero.classList.remove('is-auto');
 
+    const findProduct = (sku) => [...app.state.products.values()].find((item) => item.sku === sku);
+    const asked = new Set();
+    // Danh mục chỉ tải trang đầu; món nằm ở trang sau được tải khi khách lướt tới để nút mở đúng trang chi tiết.
+    const loadProduct = async (sku) => {
+        if (asked.has(sku) || findProduct(sku)) return;
+        asked.add(sku);
+        try {
+            const result = await app.api('/products', { anonymous: true, channel: 'hero-' + sku, query: { q: sku, size: 5, status: 'ACTIVE', grouped: true } });
+            result.content.forEach((product) => app.state.products.set(product.id, product));
+        } catch {
+            asked.delete(sku);
+        }
+    };
+
     const observer = new IntersectionObserver(
         (entries) => {
             const visible = entries.find((entry) => entry.intersectionRatio >= 0.6);
             if (!visible) return;
             const arrived = spots.indexOf(visible.target);
-            if (arrived !== current) cascade(visible.target.querySelector('h2'), 'wave');
+            if (arrived !== current) {
+                cascade(visible.target.querySelector('h2'), 'wave');
+                loadProduct(visible.target.querySelector('[data-sku]').dataset.sku);
+            }
             current = arrived;
             buttons.forEach((button, index) => button.setAttribute('aria-current', String(index === current)));
             // Màn hình hẹp: mục lục cuộn ngang, luôn giữ mục đang xem ở giữa.
@@ -56,7 +73,7 @@ export function initializeStage() {
         (event) => {
             const link = event.target.closest('[data-sku]');
             if (!link) return;
-            const product = [...app.state.products.values()].find((item) => item.sku === link.dataset.sku);
+            const product = findProduct(link.dataset.sku);
             if (!product) return;
             link.href = app.productPagePath(product.id);
             link.dataset.productId = product.id;
