@@ -346,9 +346,9 @@ async function verifyScrollMotion(width, theme) {
             if (!before) {
                 assert.equal(await evaluate(`document.documentElement.dataset.theme`), theme, 'Theme toggle stays applied');
                 assert.equal(await evaluate(`getComputedStyle(document.querySelector('.spot-open')).backgroundColor`), 'rgb(255, 255, 255)', 'Hero CTA stays white on the dark stage in both themes');
-                assert.equal(await evaluate(`document.querySelectorAll('.spot').length`), 4);
+                assert.equal(await evaluate(`document.querySelectorAll('.spot').length`), 8);
                 assert.equal(await evaluate(`document.querySelectorAll('.shop-hero .product-card, .shop-hero .price').length`), 0, 'Hero has no product cards or prices');
-                for (const index of [1, 2, 3, 0]) {
+                for (const index of [1, 2, 3, 4, 5, 6, 7, 0]) {
                     await evaluate(`document.querySelectorAll('.spot-nav button')[${index}].click()`);
                     await until(`(()=>{const track=document.querySelector('.spot-track');return Math.abs(track.scrollLeft-${index}*track.clientWidth)<2&&document.querySelectorAll('.spot-nav button')[${index}].getAttribute('aria-current')==='true'&&document.querySelectorAll('.spot-nav [aria-current=true]').length===1})()`);
                     assert.ok(await evaluate(`(()=>{const spot=document.querySelectorAll('.spot')[${index}],copy=spot.querySelector('.spot-copy').getBoundingClientRect(),hero=document.querySelector('.shop-hero').getBoundingClientRect(),nav=document.querySelector('.spot-nav button').getBoundingClientRect(),image=spot.querySelector('img');return image.naturalWidth>0&&copy.left>=hero.left&&copy.right<=hero.right&&copy.top>=hero.top&&copy.bottom<=nav.top})()`), 'Hero copy fits for slide ' + index);

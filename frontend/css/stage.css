@@ -36,6 +36,10 @@
 .spot[data-spot='laptop'] { --glow: #1d63d8; --shade: #0b2860; }
 .spot[data-spot='headphones'] { --glow: #66718a; --shade: #262d3d; }
 .spot[data-spot='watch'] { --glow: #94702f; --shade: #3a2a0f; }
+.spot[data-spot='fold'] { --glow: #a8694a; --shade: #40261b; }
+.spot[data-spot='dualsense'] { --glow: #2f49d0; --shade: #131c5c; }
+.spot[data-spot='canon'] { --glow: #b3202c; --shade: #470c14; }
+.spot[data-spot='ezviz'] { --glow: #14807a; --shade: #08383a; }
 
 .spot-copy {
     position: absolute;
@@ -112,6 +116,10 @@
 .spot[data-spot='laptop'] .spot-figure { top: 5%; right: -6%; height: 104%; }
 .spot[data-spot='headphones'] .spot-figure { top: 7%; right: 5%; height: 122%; rotate: 8deg; }
 .spot[data-spot='watch'] .spot-figure { top: 7%; right: 3%; height: 116%; rotate: 6deg; }
+.spot[data-spot='fold'] .spot-figure { top: 8%; right: 2%; height: 118%; rotate: 6deg; }
+.spot[data-spot='dualsense'] .spot-figure { top: 11%; right: -5%; height: 84%; rotate: -10deg; }
+.spot[data-spot='canon'] .spot-figure { top: 10%; right: -5%; height: 90%; }
+.spot[data-spot='ezviz'] .spot-figure { top: 7%; right: 7%; height: 122%; }
 
 /* Mục lục nằm trên dải tối để chữ luôn rõ dù ảnh phía sau sáng màu. */
 .spot-nav {
@@ -121,6 +129,9 @@
     display: flex;
     gap: 8px;
     padding: 34px 44px 12px;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
     background: linear-gradient(transparent, rgb(7 11 24 / 88%) 72%);
     pointer-events: none;
 }
@@ -176,6 +187,10 @@
     .spot[data-spot='laptop'] .spot-figure { top: 9%; right: -9%; height: 88%; }
     .spot[data-spot='headphones'] .spot-figure { right: 2%; }
     .spot[data-spot='watch'] .spot-figure { right: -8%; }
+    .spot[data-spot='fold'] .spot-figure { right: -9%; }
+    .spot[data-spot='dualsense'] .spot-figure { top: 16%; right: -12%; height: 72%; }
+    .spot[data-spot='canon'] .spot-figure { top: 14%; right: -12%; height: 76%; }
+    .spot[data-spot='ezviz'] .spot-figure { right: 1%; }
 }
 @media (max-width: 760px) {
     /* Tràn hết bề ngang và nối liền header thành một mặt phẳng. */
@@ -212,10 +227,14 @@
     .spot[data-spot='laptop'] .spot-figure { top: 43%; right: -20%; width: 116%; }
     .spot[data-spot='headphones'] .spot-figure { top: 40%; right: -4%; width: 82%; }
     .spot[data-spot='watch'] .spot-figure { top: 40%; right: -9%; width: 88%; }
+    .spot[data-spot='fold'] .spot-figure { top: 41%; right: -10%; width: 92%; }
+    .spot[data-spot='dualsense'] .spot-figure { top: 46%; right: -12%; width: 112%; }
+    .spot[data-spot='canon'] .spot-figure { top: 43%; right: -16%; width: 112%; }
+    .spot[data-spot='ezviz'] .spot-figure { top: 40%; right: -2%; width: 80%; }
     .spot-nav {
         padding: 40px 18px 10px;
     }
     #storefront-view .spot-nav button {
-        flex: 1 1 0;
+        flex: 0 0 78px;
     }
 }

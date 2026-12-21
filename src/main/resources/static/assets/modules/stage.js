@@ -7,12 +7,17 @@ export function initializeStage() {
     const track = hero?.querySelector('.spot-track');
     if (!track) return;
     const spots = [...track.children];
-    const buttons = [...hero.querySelectorAll('.spot-nav button')];
+    const nav = hero.querySelector('.spot-nav');
+    const buttons = [...nav.children];
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let current = 0;
 
-    const show = (index) =>
-        track.scrollTo({ left: index * track.clientWidth, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    // Sang món ở xa (như từ món cuối về món đầu) thì đổi thẳng và hiện dần, không lướt qua mọi món ở giữa.
+    const show = (index) => {
+        const far = Math.abs(index - current) > 2;
+        track.scrollTo({ left: index * track.clientWidth, behavior: far || reducedMotion.matches ? 'instant' : 'smooth' });
+        if (far && !reducedMotion.matches) track.animate({ opacity: [0, 1] }, { duration: 520, easing: 'ease-out' });
+    };
     const stop = () => hero.classList.remove('is-auto');
 
     const observer = new IntersectionObserver(
@@ -23,6 +28,12 @@ export function initializeStage() {
             if (arrived !== current) cascade(visible.target.querySelector('h2'), 'wave');
             current = arrived;
             buttons.forEach((button, index) => button.setAttribute('aria-current', String(index === current)));
+            // Màn hình hẹp: mục lục cuộn ngang, luôn giữ mục đang xem ở giữa.
+            const tab = buttons[current];
+            nav.scrollTo({
+                left: tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2,
+                behavior: reducedMotion.matches ? 'instant' : 'smooth',
+            });
             spots.forEach((spot, index) => spot.classList.toggle('is-live', index === current));
         },
         { root: track, threshold: [0.6, 0.9] },
